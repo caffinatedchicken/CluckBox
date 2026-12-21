@@ -18,10 +18,10 @@
 | Whole sequence with a **stand-in** for Sandboxie | Wine 9 and Windows Server 2025 | pass |
 | Control run | Windows Server 2025 (10.0.26100.34034), administrator | every action tried works outside a box |
 | **Self-test** (deliberately open box) | the same, Sandboxie Classic 5.74.2 | OK: the open holes were reported as FAIL |
-| **Real test**, 3 runs in a row | the same | **27 PASS, 0 FAIL, 1 NOT TESTED** each time → INCOMPLETE |
+| **Real test**, 3 runs in a row | the same | **28 PASS, 0 FAIL, 0 NOT TESTED** each time → VERIFIED for that machine and those settings |
 | Windows 11, VPN, ESET, normal user | – | **not run** |
 
-Source: GitHub Actions run 50915129738 (commit d851e63), evidence files attached there. The untested item was the autostart entry: that account had no autostart key in its registry. The test now creates the key and removes it again.
+Source: GitHub Actions run 50916004422 (commit 5c48e65); the evidence files are attached there. The run before it (50915129738) gave 27 PASS and 1 NOT TESTED: that account had no autostart key in its registry. The test now creates the key and removes it again.
 
 These results are for that machine and those settings. P0 does not cover COM, WMI, services, pipes, clipboard, devices, browsers or a failing VPN (see docs/P0_TEST.md).
 
