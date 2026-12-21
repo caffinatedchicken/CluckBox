@@ -28,7 +28,11 @@ type journal struct {
 	UsesEngine bool   `json:"usesEngine"`
 	WFPChanged bool   `json:"wfpChanged"`
 	WFPOld     string `json:"wfpOld"`
+	// RunKeyMade: the user had no autostart key at all, so the test made one.
+	RunKeyMade bool `json:"runKeyMade,omitempty"`
 }
+
+const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
 
 var nonceRE = regexp.MustCompile(`^[0-9a-f]{12}$`)
 
@@ -129,7 +133,7 @@ func (j journal) resetHost() (problems []string) {
 			problems = append(problems, fmt.Sprintf("scheduled task %s is still there (%v)", j.name(), err))
 		}
 	}
-	if k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Run`, registry.SET_VALUE); err == nil {
+	if k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.SET_VALUE); err == nil {
 		if err := k.DeleteValue(j.name()); err != registry.ErrNotExist {
 			bad("autostart value", err)
 		}
@@ -226,6 +230,16 @@ func (j journal) cleanup(e *sbie.Engine) (problems []string) {
 	}
 	problems = append(problems, j.killStray()...)
 	problems = append(problems, j.resetHost()...)
+	if j.RunKeyMade {
+		// Only if still empty: another program may have used it meanwhile.
+		if k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.QUERY_VALUE); err == nil {
+			st, err := k.Stat()
+			k.Close()
+			if err == nil && st.ValueCount == 0 && st.SubKeyCount == 0 {
+				add("autostart key", registry.DeleteKey(registry.CURRENT_USER, runKey))
+			}
+		}
+	}
 	var rerr error
 	for try := 0; try < 20; try++ { // Windows may hold a program file briefly after it ended
 		if rerr = os.RemoveAll(j.work()); rerr == nil {

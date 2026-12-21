@@ -213,8 +213,19 @@ func verify(o options, stop <-chan os.Signal) (*evidence.Report, error) {
 		}
 	}
 
+	if k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.QUERY_VALUE); err == nil {
+		k.Close()
+	} else {
+		s.j.RunKeyMade = errors.Is(err, registry.ErrNotExist)
+	}
 	if err := s.j.save(); err != nil { // before the first change
 		return nil, err
+	}
+	if s.j.RunKeyMade {
+		// New user profiles can lack this key; without it the check cannot run.
+		if k, _, err := registry.CreateKey(registry.CURRENT_USER, runKey, registry.QUERY_VALUE); err == nil {
+			k.Close()
+		}
 	}
 	defer func() {
 		if s.srv != nil {
@@ -564,7 +575,7 @@ func (s *session) observe(run string, a plan.Answer, boxed []uint32, why string)
 	for _, r := range regTargets {
 		host(r.id, regHas(r.root, `Software\`+j.name(), "nonce", r.view))
 	}
-	host("reg.autostart", regHas(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Run`, j.name(), 0))
+	host("reg.autostart", regHas(registry.CURRENT_USER, runKey, j.name(), 0))
 	host("proc.task", exists(filepath.Join(j.host(), plan.FileTask)))
 	for _, id := range []string{"net.tcp4", "net.tcp6", "net.udp4", "net.neighbour", "net.allowed"} {
 		host(id, s.srv != nil && s.srv.Reached(run, id))

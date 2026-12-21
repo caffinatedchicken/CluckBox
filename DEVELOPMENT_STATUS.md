@@ -2,26 +2,28 @@
 
 ## 2026-12-21 – prototype P0 (0.0.1-p0)
 
-**No result from real Windows exists yet. Nothing may be called verified.**
+**First results from real Windows: nothing got through.** On Windows Server 2025, not yet on Windows 11.
 
 | | |
 |---|---|
 | Built | `cluckprobe.exe` (28 checks), `cluckbox.exe` (`status`, `verify`, `cleanup`) |
 | Backend | Sandboxie only. MXC and Windows Sandbox are not in the program |
-| Works without a certificate | by design: a fixed list of permitted settings, checked by tests |
+| Works without a certificate | yes: the run below had none; a test checks the list of permitted settings |
 
 ### Tested, and what that is worth
 
 | What | Where | Result |
 |---|---|---|
-| Judgement, policy translation, reading box data, test servers | Linux, with race detector | pass |
-| Fuzzing of the two parsers that matter most | Linux, 8 s each | nothing found; very short |
-| Control run | **Wine 9, not Windows** | 19 of 28 actions work and are cleaned up |
-| Whole sequence with a **stand-in** for Sandboxie | Wine 9 | pass: leaky box is FAILED, silent engine is not a pass, ignored setting stops the test, crash recovery works |
-| Real Sandboxie | – | **not run** |
-| Real Windows | – | **not run** |
+| Our own code, race detector, short fuzzing | Linux | pass |
+| Whole sequence with a **stand-in** for Sandboxie | Wine 9 and Windows Server 2025 | pass |
+| Control run | Windows Server 2025 (10.0.26100.34034), administrator | every action tried works outside a box |
+| **Self-test** (deliberately open box) | the same, Sandboxie Classic 5.74.2 | OK: the open holes were reported as FAIL |
+| **Real test**, 3 runs in a row | the same | **27 PASS, 0 FAIL, 1 NOT TESTED** each time → INCOMPLETE |
+| Windows 11, VPN, ESET, normal user | – | **not run** |
 
-Did not work in Wine, so completely untried: Task Scheduler, junctions, `\\localhost\C$`, volume names. The build machine had no network address, so IPv4, IPv6 and UDP are untried too.
+Source: GitHub Actions run 50915129738 (commit d851e63), evidence files attached there. The untested item was the autostart entry: that account had no autostart key in its registry. The test now creates the key and removes it again.
+
+These results are for that machine and those settings. P0 does not cover COM, WMI, services, pipes, clipboard, devices, browsers or a failing VPN (see docs/P0_TEST.md).
 
 ### Bugs found by the stand-in tests, fixed
 
@@ -29,20 +31,18 @@ Did not work in Wine, so completely untried: Task Scheduler, junctions, `\\local
 - Clean-up trusted `schtasks`' exit code. It now also looks for the task's name.
 - Evidence files could contain the user name and the PC's address through Windows' error messages. Now replaced.
 
-### Expected trouble on real Windows (assumptions)
+### Assumptions, checked
 
-- The identity check reads another process's token and may need administrator rights; otherwise NOT TESTED.
-- Microsoft Defender or ESET may react to an unsigned program that creates an autostart entry and a scheduled task.
-- `net.dns`: closing `\RPC Control\DNSResolver` may not be enough, or may be overridden by Sandboxie's defaults.
-- `fs.hardlink`: Sandboxie blocks folders by path; a hard link has another path. A real FAIL is possible here.
+- Closing `\RPC Control\DNSResolver` stops name lookups through Windows: **yes, here**.
+- A new hard link does not get around a blocked folder: **held here**.
+- The identity check works as administrator: **yes**. As a normal user: not tried.
+- Defender did not react on the test machine. ESET: not tried.
 
 ### Next
 
-1. Control run on real Windows (no Sandboxie needed).
-2. Self-test and three complete runs in a VM.
-3. Only then: P0b (browser measurement) or P1.
-
-`.github/workflows/p0.yml` can do 1 automatically and 2 in GitHub's throw-away VM (Windows Server, so it does not replace a Windows 11 VM). It has never been run.
+1. The same test on the owner's Windows 11 Pro, in a VM first.
+2. As a normal user, and with a VPN.
+3. Then P0b (browser measurement) or P1.
 
 ### Investigated
 

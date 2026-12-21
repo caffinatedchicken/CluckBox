@@ -13,7 +13,7 @@ The rules are those of CLUCKIFY and CLUCKNS: no telemetry, fail closed, never to
 | Q3 | Firefox first for Cookie Guardian? | Yes |
 | Q4 | Is MXC acceptable if we build it ourselves without telemetry? | Yes, as an experiment |
 
-## P0: the prototype, "does the box hold?" (built, waiting for Windows results)
+## P0: the prototype, "does the box hold?" (passed on Windows Server, Windows 11 still missing)
 
 _Instructions: [docs/P0_TEST.md](docs/P0_TEST.md). State: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md)._
 
