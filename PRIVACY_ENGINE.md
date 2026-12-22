@@ -119,6 +119,28 @@ Unknown persistent cookies become temporary in Strict instead of being blocked. 
 
 The user picks websites to **remember**. All other websites are forgotten when the browser closes.
 
+```
+[*] sites you use
+[ ] everything else
+```
+
+The program does not guess which logins matter. It asks **once, when the browser has closed**:
+
+```
+You logged in to 3 sites
+  [*] github.com        (remembered before)
+  [*] youtube.com       (remembered before)
+  [ ] some-shop.example
+The rest: 214 cookies will be removed        [ Done ]
+```
+
+- Sites the user approved before are already ticked.
+- **No answer** (PC switched off, window closed): nothing is decided. The question comes back before the browser opens again.
+- Known trackers are removed on remembered sites too.
+- "Log in with Google" and similar: if a remembered site needs a second site to stay logged in, the window says so and asks about that one as well.
+- Browser in a box or in a profile started by CLUCKBOX: CLUCKBOX shows the window and cleans the closed profile **from outside**, so the browser does not check itself. The profile's files are untrusted data.
+- Cookie Guardian alone: an extension cannot reliably stop the browser from closing (to be checked), so it asks at the next start.
+
 | Set-up | How | Reliability |
 |---|---|---|
 | Persistent profile | Extension deletes everything not on the list at close, and again at start in case the browser crashed | Good; verified at next start |

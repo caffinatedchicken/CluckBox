@@ -85,6 +85,8 @@ Lock a box to a port; read-only link; check of port ownership.
 
 _Done when:_ passed with ProtonVPN on, off and reconnecting; CLUCKIFY killed while a download runs → no direct traffic.
 
+**Chained proxy:** the box talks to a gateway in CLUCKBOX, which talks to CLUCKIFY (BX-12). Tests T-GW-01 to 04.
+
 Port ownership: step E1 from [docs/ENDPOINT_IDENTITY.md](docs/ENDPOINT_IDENTITY.md). The port reservation (E3) is a stage in CLUCKIFY; until it exists, the interface says "short gap possible".
 
 L3 (CLUCKIFY recognises boxes) is a stage in CLUCKIFY's own roadmap, and only after T-NET-07.

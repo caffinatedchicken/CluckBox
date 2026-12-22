@@ -18,7 +18,8 @@ Two different questions are easily mixed up:
 | Check the port's owner before and during use | almost: leaves a gap | no | **Yes, as detection** |
 | User name and password on the port (SOCKS5) | **no** | yes | Later, for the box question only |
 | TLS to the proxy | yes | possible | **No**: the browser would need a certificate it trusts, meaning our own root certificate |
-| **Windows reserves the port for CLUCKIFY** | **yes, by prevention** | no | **Recommended** |
+| **Chained proxy: CLUCKBOX holds the port itself** | **yes**, once the link to CLUCKIFY is authenticated | yes | **First choice** (§3) |
+| Windows reserves the port for CLUCKIFY | yes, by prevention | no | Extra layer (§3b) |
 | MXC's named proxy peer | yes, enforced by Windows | yes | Best where MXC is used |
 
 ### Why a password does not solve it
@@ -27,7 +28,37 @@ The client sends the password *to whoever is listening*. A false proxy simply sa
 
 Practical limits: Firefox can send SOCKS5 passwords only through an extension; Chrome's proxy settings do not support them. CLUCKIFY today accepts only connections without a password.
 
-## 3. Recommendation: reserve the port
+## 3. First choice: a chained proxy (the owner's idea, 2026-12-22)
+
+```
+[ box: browser ] -> [ CLUCKBOX gateway, own port per box ] -> [ CLUCKIFY port ] -> internet
+```
+
+CLUCKBOX opens the box's port **before** the box starts and keeps it until the box has ended. If CLUCKIFY stops, the port is still taken, by CLUCKBOX, which refuses every connection. No other program can step in.
+
+What is left is the link between CLUCKBOX and CLUCKIFY. Both ends are our own programs, so there each can prove itself to the other, which a browser cannot do.
+
+Also gained: one port per box, so the box is known without a password; and CLUCKIFY's proxy sees `cluckbox.exe` as its client, not a second `firefox.exe`.
+
+Conditions and limits:
+
+1. **If CLUCKBOX stops, the box must be ended at once**, because then the port is free again. How that is guaranteed when CLUCKBOX crashes is the open design question.
+2. The gateway accepts only connections from processes in its own box, checked through the engine, not by file name.
+3. Until the link to CLUCKIFY is authenticated on both sides, the race still exists there, only one step further out. The interface must not call it verified before that.
+4. If the user has locked the same browser in CLUCKIFY, that lock also hits the boxed browser and blocks the gateway's port. CLUCKBOX detects this and refuses to start with an explanation.
+5. Without CLUCKIFY the gateway connects directly, only if the user chose that profile, and the screen says "no CLUCKIFY". It never switches to this by itself.
+6. The gateway forwards encrypted traffic. It cannot see cookies or page content, and it does not try to.
+
+The port reservation below stays as an extra layer for programs that use CLUCKIFY without CLUCKBOX.
+
+| ID | Test |
+|---|---|
+| T-GW-01 | CLUCKIFY stopped while the box runs: no connection, port still held |
+| T-GW-02 | CLUCKBOX killed while the box runs: box ended; measure how long it took |
+| T-GW-03 | Another box and a normal program try the box's port: refused |
+| T-GW-04 | A false CLUCKIFY on the outer port: CLUCKBOX refuses it |
+
+## 3b. Extra layer: reserve the port
 
 The Windows Filtering Platform is asked not only when a program *connects*, but also when it *binds* a port and when it starts to *listen*. Both layers know the program's path and the port number. CLUCKIFY's service can therefore set:
 

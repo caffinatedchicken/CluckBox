@@ -208,7 +208,23 @@ A result expires when the Windows build, engine version, policy or running netwo
 
 Resource targets, to be measured and not yet achieved: GUI under 30 MB RAM when idle, nothing left running when no box is active and the window is closed, no polling faster than once per second.
 
-## 12. Decisions
+## 12. Alone or together
+
+Each BAWK program works alone. They are designed to be run together:
+
+```
+[ PC [ CLUCKBOX: browser + Cookie Guardian ] ] -> [ CLUCKIFY ] -> internet
+```
+
+| Layer | Takes care of |
+|---|---|
+| Cookie Guardian, in the browser | trackers while you browse |
+| CLUCKBOX, around it | what a program can touch; cleaning up afterwards |
+| CLUCKIFY, at the door | where connections may go; lists of harmful sites |
+
+No layer relies on another one having done its job. A missing layer is shown as missing.
+
+## 13. Decisions
 
 | # | Decision | Alternative | Why |
 |---|---|---|---|
@@ -222,4 +238,6 @@ Resource targets, to be measured and not yet achieved: GUI under 30 MB RAM when 
 | BX-8 | No native messaging across the box | Open a pipe | It would weaken the box |
 | BX-9 | Firefox first | Chrome first | Only Firefox lets a normal extension act before a cookie is stored |
 | BX-10 | Browsers get their own profile by default, not a Sandboxie box | Box by default | Sandboxie replaces parts of the browser's own sandbox, and the browser's self-report is then unreliable ([docs/BROWSER_SANDBOX.md](docs/BROWSER_SANDBOX.md)). To be measured in P0b |
-| BX-11 | "Locked to CLUCKIFY: verified" needs a reserved port | Owner check only | An owner check always leaves a gap ([docs/ENDPOINT_IDENTITY.md](docs/ENDPOINT_IDENTITY.md)) |
+| BX-11 | "Locked to CLUCKIFY: verified" needs the authenticated gateway (BX-12) or a reserved port | Owner check only | An owner check always leaves a gap ([docs/ENDPOINT_IDENTITY.md](docs/ENDPOINT_IDENTITY.md)) |
+| BX-12 | Chained proxy: box → CLUCKBOX gateway → CLUCKIFY | Box straight to CLUCKIFY's port | CLUCKBOX holds the port for as long as the box lives, and knows which box is calling |
+| BX-13 | Forget everything except sites the user ticked; ask once after closing | Guess which cookies are needed | Login and tracking cookies look alike |

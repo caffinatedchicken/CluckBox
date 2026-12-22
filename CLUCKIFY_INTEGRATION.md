@@ -23,6 +23,8 @@ So today:
 
 Children with a different file name (`cmd`, `curl`, updaters) are CLUCKIFY's known stage F gap. A box helps here: the engine knows every process in it, whatever its name.
 
+> **Direction since 2026-12-22:** the box connects to a gateway in CLUCKBOX, and the gateway connects to CLUCKIFY (BX-12, [docs/ENDPOINT_IDENTITY.md](docs/ENDPOINT_IDENTITY.md) §3). In the steps below, "the CLUCKIFY port" of a box then means the gateway's port for that box. L2 becomes the authenticated link between the two programs.
+
 ## 2. Three steps
 
 ### L1: no change in CLUCKIFY
