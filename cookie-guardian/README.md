@@ -1,11 +1,12 @@
-# Cookie Guardian 0.2.0
+# Cookie Guardian 0.3.0
 
 A Firefox extension that forgets everything except the sites you tick. Works on its own: no CLUCKBOX, CLUCKIFY or Sandboxie needed.
 
 - Shows every cookie, grouped by site, with a short explanation
 - Tick the sites to remember; **nothing is removed until you press the button and confirm**
 - Known trackers are removed on ticked sites too
-- Afterwards it counts what is really gone
+- Also empties the "drawers" of sites without a tick: localStorage, sessionStorage, IndexedDB and service workers
+- Afterwards it counts which cookies are really gone
 - **Graveyard:** a headstone for every known tracker, and one shared grave for the unknown
 - **No box** (off until you turn it on): cookies may come in, but are not sent back
 
@@ -36,7 +37,8 @@ It disappears, with your ticks, when Firefox closes, because it is not signed ye
 
 ## Limits
 
-- Cookies only. Other storage (localStorage, IndexedDB, cache) is untouched.
+- An extension cannot see which sites have a drawer. It empties the addresses it has seen since it started, those with cookies, and open tabs. Older ones without cookies are missed, and it can only say what it **asked** Firefox to empty.
+- A service that a ticked site also uses keeps its drawer. The cache and the Cache API are not touched.
 - The no box knows about 40 tracker domains. An ad blocker such as uBlock Origin or AdGuard knows far more, so keep it. With the no box off, a removed cookie may already have been used.
 - "Maybe login" is a guess from the name (and whether the value is just "no"). Only your tick decides.
 - Names come from a short list of our own and the [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database) (Apache-2.0). The database only recognises; it never decides what goes on a ticked site. Unknown means unknown, not safe.

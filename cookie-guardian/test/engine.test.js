@@ -110,3 +110,9 @@ test("no box: the phone line is cut from other sites only", () => {
   assert.ok(!E.phone("https://notmixpanel.com/", "https://shop.example/"));
   assert.ok(!E.phone("https://cdn.example/a.js", "https://shop.example/"));
 });
+test("drawers: never a ticked site's, nor a service it uses", () => {
+  const seen = [["shop.example", "shop.example"], ["www.shop.example", "shop.example"], ["mail.kept.example", "mail.kept.example"], ["pay.example", "kept.example"], ["pay.example", "shop.example"],
+    ["example.org", "example.org"], ["criteo.com", "kept.example"], ["notkept.example", ""], ["[::1]", ""], ["", ""]];
+  assert.deepEqual(E.drawers(seen, ["kept.example"]), ["criteo.com", "example.org", "notkept.example", "shop.example", "www.shop.example"]);
+  assert.ok(!E.drawers([["google.com", ""]], ["gemini.google.com"]).length, "a parent of a ticked site is left alone");
+});

@@ -1,24 +1,27 @@
 # Development status
 
-## 2026-12-22 – Cookie Guardian 0.2.0
+## 2026-12-22 – Cookie Guardian 0.3.0
 
 Firefox extension, independent of the rest. Shows and explains cookies, removes everything except ticked sites when the user presses the button, and has a graveyard.
 
 | Tested | Where | Result |
 |---|---|---|
-| Rules (22 tests) | Node 22 | pass |
+| Rules (23 tests) | Node 22 | pass |
 | Whole extension, local test sites, separated third-party cookie | Firefox 162, Linux, automatic | pass |
 | Mozilla's `web-ext lint` | | 0 errors, 1 warning (Android only) |
 | 0.1.0 by the owner: Firefox in Windows Sandbox, real websites | Windows 11 | 52 cookies seen, 51 removed, 0 left. **No headstones:** the list of trackers was too short |
 | 0.1.1 by the owner, same place | Windows 11 | 47 seen, 47 removed, headstones for Braze, Amplitude, Mixpanel and more. **Found:** full cookie names held customer numbers that can identify the site. Fixed in 0.1.2 |
 | 0.1.1 again, everyday sites (GitHub, Google, IMDb, Apple, Sony, Deezer) | Windows 11 | 97 buried in total, all gone; 86 had no headstone of their own. **Found:** Cloudflare's security cookies got tracker headstones, GitHub said "login?" to a visitor, and logins were counted as unknown. Fixed in 0.2.0 |
-| 0.2.0 (with the no box) on real websites, containers | – | **not run** |
+| 0.2.0 by the owner, no box on | Windows 11 | "Said no 285 times, cut 5 calls". Cookie banner answered with "all": on Ekstra Bladet it came back once, but not in a new tab. Only 5 calls cut: the list of tracker domains is short |
+| 0.3.0 (empties drawers) on real websites, containers | – | **not run** |
 
 0.1.1 recognises names from the Open Cookie Database, counts the rest as unknown, and no longer calls a plain session "login?".
 
 The no box is new in 0.2.0, off by default. In the test an unticked site got no cookies back, a tracker was never called, and a ticked site kept its login but not its `_ga`.
 
-Not in it yet: "keep this login?" when the browser closes, localStorage and other storage. It is not signed, so Firefox only loads it temporarily.
+0.3.0 also empties localStorage, sessionStorage, IndexedDB and service workers of sites without a tick. The test checks localStorage: emptied for the shop, kept for the ticked site. The others are handed to Firefox and not checked.
+
+Not in it yet: "keep this login?" when the browser closes, the cache. It is not signed, so Firefox only loads it temporarily.
 
 ## 2026-12-21 – prototype P0 (0.0.1-p0)
 

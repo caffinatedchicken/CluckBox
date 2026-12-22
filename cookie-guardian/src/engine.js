@@ -170,6 +170,21 @@ const Engine = (() => {
 
   const hostOf = u => { try { return new URL(u).hostname; } catch { return ""; } };
 
+  // drawers → the hosts whose own storage (localStorage and so on) may be
+  // emptied. seen = [host, site in the address bar] pairs. A host used inside
+  // a ticked site is left alone, since Firefox would empty it there too.
+  function drawers(seen, kept) {
+    const out = new Map();
+    for (const [host, top] of seen) {
+      const h = bare(host);
+      if (!/^[a-z0-9.-]+$/.test(h)) continue;
+      const tracker = [...TRACKERS, ...PHONES].some(x => under(site(h), x));
+      const spare = kept.some(k => belongs(h, k) || (!tracker && !!top && belongs(top, k)));
+      out.set(h, (out.has(h) ? out.get(h) : true) && !spare);
+    }
+    return [...out].filter(x => x[1]).map(x => x[0]).sort();
+  }
+
   // phone → true if this is a known tracker called from another site.
   function phone(url, top) {
     const h = site(hostOf(url)), t = site(hostOf(top));
@@ -214,6 +229,6 @@ const Engine = (() => {
     return r;
   }
 
-  return { classify, plan, keptBy, belongs, site, topSite, missing, lifeLeft, key, removal, looksLikeId, lookUp, label, phone, pocket };
+  return { classify, plan, keptBy, belongs, site, topSite, missing, lifeLeft, key, removal, looksLikeId, lookUp, label, phone, pocket, drawers, hostOf };
 })();
 if (typeof module !== "undefined") module.exports = Engine;

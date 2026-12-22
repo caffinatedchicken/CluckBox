@@ -5,6 +5,9 @@
 let on = false, kept = [], noes = 0, cuts = 0;
 const read = async () => { const s = await browser.storage.local.get(["door", "kept"]); on = s.door === true; kept = s.kept || []; };
 let ready = read();
+// Where there may be a drawer to empty. In memory only: on disk it would be a
+// diary. An extension cannot ask Firefox which sites have stored something.
+const seen = new Map();
 browser.storage.onChanged.addListener(() => { ready = read(); });
 
 const topOf = r => {
@@ -16,6 +19,10 @@ const ALL = { urls: ["<all_urls>"] };
 
 // Cut the phone line: known trackers called from another site.
 browser.webRequest.onBeforeRequest.addListener(async r => {
+  if (!r.incognito) {
+    const pair = [Engine.hostOf(r.url), Engine.hostOf(topOf(r))];
+    if (pair[0]) seen.set(pair.join(" "), pair);
+  }
   await ready;
   if (!on || r.type === "main_frame" || !Engine.phone(r.url, topOf(r))) return {};
   cuts++;
@@ -40,4 +47,8 @@ browser.webRequest.onBeforeSendHeaders.addListener(async r => {
   return { requestHeaders };
 }, ALL, ["blocking", "requestHeaders"]);
 
-browser.runtime.onMessage.addListener(m => m === "count" ? Promise.resolve({ noes, cuts }) : undefined);
+browser.runtime.onMessage.addListener(m => {
+  if (m === "count") return Promise.resolve({ noes, cuts });
+  if (m === "seen") return Promise.resolve([...seen.values()]);
+  if (m === "emptied") { seen.clear(); return Promise.resolve(); }
+});

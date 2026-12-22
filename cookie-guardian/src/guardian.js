@@ -58,16 +58,32 @@ function drawSite(g) {
   return box;
 }
 
+const drawers = async () => Engine.drawers(await browser.runtime.sendMessage("seen") || [], kept);
+
+// Empties localStorage, sessionStorage, IndexedDB and service workers on every
+// address we know of outside the ticked sites. Firefox does not say whether
+// there was anything in them, so this returns only whether it was asked.
+async function emptyDrawers(cookies) {
+  const seen = await browser.runtime.sendMessage("seen") || [];
+  for (const c of cookies) for (const h of [c.domain, "www." + Engine.site(c.domain)]) seen.push([h, Engine.topSite(c)]);
+  for (const t of await browser.tabs.query({})) if (!t.incognito && t.url) seen.push([Engine.hostOf(t.url), ""]);
+  const hostnames = Engine.drawers(seen, kept);
+  if (hostnames.length) await browser.browsingData.remove({ hostnames }, { localStorage: true, indexedDB: true, serviceWorkers: true });
+  await browser.runtime.sendMessage("emptied");
+  return hostnames.length > 0;
+}
+
 async function draw() {
   const p = Engine.plan(await allCookies(), kept, now());
+  const full = (await drawers()).length > 0;
   $("count").textContent = say(T.count, { n: p.stay + p.go });
   $("here").className = here ? "" : "off";
   $("hereBox").checked = !!here && kept.some(k => Engine.belongs(here, k));
   $("hereText").textContent = here ? say(T.thisSite, { s: here }) : T.thisSiteOff;
   $("list").replaceChildren(...(p.groups.length ? p.groups.map(drawSite) : [el("p", "muted", T.empty)]));
   $("hints").replaceChildren(...Engine.missing(kept).map(m => el("p", "note", say(T.needs, { a: m.site, b: m.needs }))));
-  $("bury").textContent = p.go ? say(T.bury, { n: p.go }) : T.nothing;
-  $("bury").disabled = !p.go;
+  $("bury").textContent = p.go ? say(T.bury, { n: p.go }) : full ? T.buryDrawers : T.nothing;
+  $("bury").disabled = !p.go && !full;
   return p;
 }
 
@@ -93,15 +109,17 @@ async function setKept(s, on) {
 }
 
 async function bury() {
-  const p = Engine.plan(await allCookies(), kept, now());
+  const before = await allCookies(), p = Engine.plan(before, kept, now());
   const gone = p.groups.flatMap(g => g.items).filter(i => i.remove);
   for (const i of gone) { try { await browser.cookies.remove(Engine.removal(i.cookie)); } catch { /* counted below */ } }
+  const asked = await emptyDrawers(before);
   // What counts is what is left, not what remove() said.
   const left = new Set((await allCookies()).map(Engine.key));
   const dead = gone.filter(i => !left.has(Engine.key(i.cookie)));
   await digGraves(dead);
   const msg = [say(T.done, { n: dead.length })];
   if (dead.length < gone.length) msg.push(say(T.left, { n: gone.length - dead.length }), T.back);
+  if (asked) msg.push(T.drawers);
   $("message").textContent = msg.join(" ");
   await draw();
 }
