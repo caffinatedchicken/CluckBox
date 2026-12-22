@@ -233,7 +233,22 @@ func command(max time.Duration, name string, args ...string) (string, error) {
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	c.WaitDelay = time.Second
 	b, err := c.CombinedOutput()
-	return string(b), err
+	return oemText(b), err
+}
+
+// oemText decodes console output, which is not UTF-8 on most PCs (seen on a
+// Danish Windows 11: "Adgang n?gtet").
+func oemText(b []byte) string {
+	const cpOEM = 1
+	if len(b) == 0 {
+		return ""
+	}
+	w := make([]uint16, len(b))
+	n, err := windows.MultiByteToWideChar(cpOEM, 0, &b[0], int32(len(b)), &w[0], int32(len(w)))
+	if err != nil {
+		return strings.ToValidUTF8(string(b), "?")
+	}
+	return windows.UTF16ToString(w[:n])
 }
 
 func firstLine(out string, err error) string {
