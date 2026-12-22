@@ -22,8 +22,8 @@ SHA-256 of the zip: `de60ed6f06d24f14353c07521a3fc96f1e30397b5bf9fceffad97270c82
 
 Built from commit 07343ca on `p0-prototype`.
 
-## Cookie Guardian 0.1.0 (Firefox)
+## Cookie Guardian 0.1.1 (Firefox)
 
-`Cookie-Guardian-0.1.0.zip` – do not unpack; how to try it: [README](https://github.com/caffinatedchicken/CluckBox/tree/cookie-guardian/cookie-guardian)
+`Cookie-Guardian-0.1.1.zip` – do not unpack; how to try it: [README](https://github.com/caffinatedchicken/CluckBox/tree/cookie-guardian/cookie-guardian)
 
-SHA-256: `f4f56a8ea6f0b9df6d97381a08e8cbdd6f4c11df27c96cc8a5a503d7385f06fd`
+SHA-256: `3ff794505fd20bb147845612be1b642e296b580c7ba7703f0da8fda24e4b15d2`
