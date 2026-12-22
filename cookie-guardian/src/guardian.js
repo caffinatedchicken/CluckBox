@@ -94,26 +94,27 @@ async function bury() {
   await draw();
 }
 
-// Only known trackers get a headstone, and only with name and owner. Which
-// site they were found on would be a diary of what the user visits.
+// Only known trackers get a headstone of their own, with name and owner. Which
+// site they were found on would be a diary of what the user visits. The rest
+// share the grave of the unknown cookie: a number, nothing else.
 async function digGraves(dead) {
-  const { graves = [], total = 0 } = await browser.storage.local.get(["graves", "total"]);
+  let { graves = [], total = 0, unknown = 0 } = await browser.storage.local.get(["graves", "total", "unknown"]);
   for (const { cookie: c, info } of dead) {
-    if (!info.track) continue;
-    const name = info.confidence === "high" ? c.name.slice(0, 40) : "–", life = Engine.lifeLeft(c, now());
+    if (!info.stone) { unknown++; continue; }
+    const name = info.why[0] === "known" || info.why[0] === "db" ? c.name.slice(0, 40) : "–", life = Engine.lifeLeft(c, now());
     let g = graves.find(x => x.name === name && x.owner === info.owner);
     if (!g) graves.push(g = { name, owner: info.owner, n: 0, life });
     g.n++; g.life = life;
   }
   graves.sort((a, b) => b.n - a.n);
-  await browser.storage.local.set({ graves: graves.slice(0, MAX_STONES), total: total + dead.length });
+  await browser.storage.local.set({ graves: graves.slice(0, MAX_STONES), total: total + dead.length, unknown });
 }
 
 async function drawGraves() {
-  const { graves = [], total = 0 } = await browser.storage.local.get(["graves", "total"]);
+  const { graves = [], total = 0, unknown = 0 } = await browser.storage.local.get(["graves", "total", "unknown"]);
   const out = [];
   if (total) out.push(el("p", "", say(T.total, { n: total })));
-  if (!graves.length) out.push(el("p", "muted", T.graveEmpty));
+  if (!graves.length && !unknown) out.push(el("p", "muted", T.graveEmpty));
   else {
     const yard = el("div", "yard");
     for (const g of graves) {
@@ -124,11 +125,16 @@ async function drawGraves() {
       if (g.n > 1) s.append(el("div", "", say(T.times, { n: g.n })));
       yard.append(s);
     }
+    if (unknown) {
+      const s = el("div", "stone unknown", "R.I.P.");
+      s.append(el("b", "", T.unknownStone), el("div", "", say(T.unknownN, { n: unknown })));
+      yard.append(s);
+    }
     out.push(yard, el("p", "muted", T.graveIntro));
   }
   if (total) {
     const b = el("button", "", T.clear); b.id = "clear";
-    b.onclick = () => guard(async () => { await browser.storage.local.remove(["graves", "total"]); await drawGraves(); });
+    b.onclick = () => guard(async () => { await browser.storage.local.remove(["graves", "total", "unknown"]); await drawGraves(); });
     out.push(b);
   }
   $("grave").replaceChildren(...out);

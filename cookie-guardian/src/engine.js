@@ -5,6 +5,7 @@
 // Cookie values are looked at in memory for one thing only (does it look
 // like an ID?). They are never returned, stored, logged or sent anywhere.
 const Engine = (() => {
+  const DB = typeof module !== "undefined" ? require("./known.js") : OCD;
   // Well-known cookies. "track" = removed even on sites the user keeps.
   // Facts collected by hand from the vendors' public descriptions.
   const KNOWN = [
@@ -44,6 +45,12 @@ const Engine = (() => {
   ];
 
   const LOGIN = /(^|[-_.])(sess(ion)?(id)?|sid|auth|login|logged_?in|user_?session|remember(_?me)?|account|jwt|sso|phpsessid|jsessionid|connect\.sid)([-_.]|$)|^(phpsessid|jsessionid|asp\.net_sessionid|sessionid|__secure-.*sid.*|sidcc)$/i;
+  // Logins at Google and Facebook. The database calls these marketing.
+  const ACCOUNT = /^(c_user|m_user|xs|SID|HSID|SSID|APISID|SAPISID|SIDCC|OSID|LSID|COMPASS|LOGIN_INFO|__Secure-(OSID|\dP(SID|APISID|SIDCC|SIDTS)))$/;
+  // Many sites give every visitor a "session", so that alone is no hint.
+  const HINT = /auth|log_?(ged_?)?in|user_?session|remember|account|jwt|sso/i;
+  // Everyone meets these three, so their names say nothing about you.
+  const EVERYWHERE = /^(Google|Facebook|DoubleClick\/Google Marketing|Bing \/ Microsoft|Microsoft)$/;
   const SECURITY = /csrf|xsrf|__requestverificationtoken/i;
   // Keeping the left site logged in usually needs the right one too.
   const NEEDS = {
@@ -76,11 +83,20 @@ const Engine = (() => {
     return /\d/.test(run) && /[A-Za-z]/.test(run) && new Set(run).size >= 9;
   };
 
+  // lookUp finds a cookie in the Open Cookie Database.
+  function lookUp(name, d) {
+    const hits = DB.filter(x => (x[4] ? name.startsWith(x[0]) : name === x[0]) && (!x[1] || under(d, x[1])));
+    return hits.find(x => x[1]) || hits[0];
+  }
+
+  // track = goes even from kept sites. Only our own short, checked list and
+  // tracker domains give that; the database never does.
+  // stone = may be named in the graveyard without telling where you were.
   // classify → { cls, confidence, owner, track, why: [codes] }
   function classify(c, now) {
     const d = site(c.domain);
     const known = KNOWN.find(k => k[0].test(c.name));
-    if (known) return { cls: known[1], confidence: "high", owner: known[2], track: known[3], why: ["known"] };
+    if (known) return { cls: known[1], confidence: "high", owner: known[2], track: known[3], why: ["known"], stone: true };
 
     const top = topSite(c);
     const third = !!top && !belongs(d, top);
@@ -91,15 +107,18 @@ const Engine = (() => {
     // Security guard: never call these tracking because of signals alone.
     if (!tracker) {
       if (SECURITY.test(c.name)) return { cls: "security", confidence: "low", owner: "", track: false, why: ["csrf"] };
-      if (LOGIN.test(c.name)) return { cls: "login", confidence: "low", owner: "", track: false, why: ["loginName"] };
+      if (ACCOUNT.test(c.name) || LOGIN.test(c.name)) return { cls: "login", confidence: "low", owner: "", track: false, why: ["loginName"], hint: ACCOUNT.test(c.name) || HINT.test(c.name) };
       if (/^__(Host|Secure)-/.test(c.name)) return { cls: "security", confidence: "low", owner: "", track: false, why: ["prefix"] };
     }
     const why = [];
+    const db = !tracker && lookUp(c.name, d);
+    if (db) return { cls: db[3] === "A" ? "analytics" : "advertising", confidence: "medium", owner: db[2], track: false,
+      why: ["db"], stone: !db[1] || third || EVERYWHERE.test(db[2]) };
     if (tracker) why.push("trackerDomain");
     if (third) why.push("thirdParty");
     if (long) why.push("long");
     if (id && (third || tracker)) why.push("id"); // random-looking alone means nothing
-    if (tracker) return { cls: "tracking", confidence: why.length > 1 ? "medium" : "low", owner: tracker, track: true, why };
+    if (tracker) return { cls: "tracking", confidence: why.length > 1 ? "medium" : "low", owner: tracker, track: true, why, stone: true };
     if (third && long && id) return { cls: "suspicious", confidence: "low", owner: "", track: false, why };
     return { cls: "unknown", confidence: "none", owner: "", track: false, why };
   }
@@ -128,7 +147,7 @@ const Engine = (() => {
       g.items.push({ cookie: c, info, remove });
       if (remove) { g.go++; go++; } else { g.stay++; stay++; }
       if (info.track) { g.trackers++; trackers++; }
-      if (info.cls === "login") g.login = true;
+      if (info.hint) g.login = true;
     }
     const list = [...groups.values()].sort((a, b) =>
       b.kept - a.kept || b.login - a.login || b.items.length - a.items.length || a.site.localeCompare(b.site));
@@ -162,6 +181,6 @@ const Engine = (() => {
     return r;
   }
 
-  return { classify, plan, keptBy, belongs, site, topSite, missing, lifeLeft, key, removal, looksLikeId };
+  return { classify, plan, keptBy, belongs, site, topSite, missing, lifeLeft, key, removal, looksLikeId, lookUp };
 })();
 if (typeof module !== "undefined") module.exports = Engine;

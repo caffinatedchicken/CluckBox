@@ -24,6 +24,7 @@ section { padding: 8px 16px; }
 .note { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 6px 0; font-size: 13px; }
 .yard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; margin: 10px 0 14px; }
 .stone { background: var(--stone); color: var(--stoneInk); border-radius: 44px 44px 0 0; border-bottom: 6px solid var(--grass); padding: 18px 8px 10px; text-align: center; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.unknown { grid-column: 1 / -1; }
 .stone b { display: block; font-size: 13px; }
 .muted { color: var(--soft); }
 footer { padding: 10px 16px 14px; border-top: 1px solid var(--line); }

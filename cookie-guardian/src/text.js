@@ -8,13 +8,13 @@ const TEXT = {
     done: "{n} cookies fjernet. Smell. Bad.", left: "{n} ville ikke fjernes, eller kom igen med det samme.", back: "Åbne sider kan lave nye med det samme. Luk fanerne først, hvis der skal være helt tomt.",
     keepAria: "Husk {s}", loginHint: "login?", needs: "{a} bruger normalt {b} til login. Sæt også flueben ved {b}, hvis du vil forblive logget ind.",
     trackerGo: "{n} trackere ryger ud, også her",
-    graveEmpty: "Ingen gravsten endnu.", graveIntro: "Trackere, der er begravet her. Kun navn og ejer gemmes, aldrig hvilken side de kom fra.", total: "{n} cookies begravet i alt",
-    lived: "ville have levet {t} endnu", livedS: "ville være død med browseren", times: "{n} gange", clear: "Jævn kirkegården med jorden",
+    graveEmpty: "Ingen gravsten endnu.", graveIntro: "Kun navn og ejer på kendte trackere gemmes, aldrig hvilken side de kom fra. Ukendt betyder hverken farlig eller ufarlig.", total: "{n} cookies begravet i alt",
+    lived: "ville have levet {t} endnu", unknownStone: "Den ukendte cookie", unknownN: "{n} hviler her", livedS: "ville være død med browseren", times: "{n} gange", clear: "Jævn kirkegården med jorden",
     limits: "Fjerner cookies. Rører endnu ikke anden lagring (localStorage, cache), stopper ikke trackere undervejs og ser kun denne Firefox.",
     error: "Noget gik galt: {e}",
     year: ["år", "år"], month: ["måned", "måneder"], day: ["dag", "dage"], hour: ["time", "timer"], minute: ["minut", "minutter"], ends: "Udløber om {t}.", session: "Lever til browseren lukker.",
     cls: { analytics: "statistik", advertising: "reklame", tracking: "sporing", suspicious: "mistænkelig", security: "sikkerhed", login: "måske login", preference: "indstilling", unknown: "ukendt" },
-    why: { known: "Kendt cookie fra {o}.", trackerDomain: "Kommer fra {o}, som lever af reklamer eller sporing.", thirdParty: "Lagt af en anden end den side, du besøgte.", long: "Lever over et år.", id: "Ligner et unikt nummer.",
+    why: { known: "Kendt cookie fra {o}.", db: "Navnet passer på en cookie fra {o}.", trackerDomain: "Kommer fra {o}, som lever af reklamer eller sporing.", thirdParty: "Lagt af en anden end den side, du besøgte.", long: "Lever over et år.", id: "Ligner et unikt nummer.",
       csrf: "Navnet ligner en, der beskytter formularer.", loginName: "Navnet ligner et login. Det er et gæt.", prefix: "Sat med ekstra beskyttelse.", none: "Vi ved ikke, hvad den gør. Ukendt er ikke det samme som farlig." }
   },
   en: {
@@ -24,13 +24,13 @@ const TEXT = {
     done: "{n} cookies removed. Smell. Bad.", left: "{n} could not be removed, or came straight back.", back: "Open pages can make new ones at once. Close the tabs first if you want it completely empty.",
     keepAria: "Remember {s}", loginHint: "login?", needs: "{a} usually uses {b} for logging in. Tick {b} too if you want to stay logged in.",
     trackerGo: "{n} trackers go, here too",
-    graveEmpty: "No headstones yet.", graveIntro: "Trackers buried here. Only name and owner are stored, never which site they came from.", total: "{n} cookies buried in total",
-    lived: "had {t} left to live", livedS: "would have died with the browser", times: "{n} times", clear: "Level the graveyard",
+    graveEmpty: "No headstones yet.", graveIntro: "Only name and owner of known trackers are stored, never which site they came from. Unknown means neither dangerous nor harmless.", total: "{n} cookies buried in total",
+    lived: "had {t} left to live", unknownStone: "The unknown cookie", unknownN: "{n} rest here", livedS: "would have died with the browser", times: "{n} times", clear: "Level the graveyard",
     limits: "Removes cookies. Does not touch other storage yet (localStorage, cache), does not stop trackers while you browse, and only sees this Firefox.",
     error: "Something went wrong: {e}",
     year: ["year", "years"], month: ["month", "months"], day: ["day", "days"], hour: ["hour", "hours"], minute: ["minute", "minutes"], ends: "Expires in {t}.", session: "Lives until the browser closes.",
     cls: { analytics: "analytics", advertising: "advertising", tracking: "tracking", suspicious: "suspicious", security: "security", login: "maybe login", preference: "setting", unknown: "unknown" },
-    why: { known: "Known cookie from {o}.", trackerDomain: "Comes from {o}, which makes its living from ads or tracking.", thirdParty: "Set by someone other than the site you visited.", long: "Lives for more than a year.", id: "Looks like a unique number.",
+    why: { known: "Known cookie from {o}.", db: "The name matches a cookie from {o}.", trackerDomain: "Comes from {o}, which makes its living from ads or tracking.", thirdParty: "Set by someone other than the site you visited.", long: "Lives for more than a year.", id: "Looks like a unique number.",
       csrf: "The name looks like one that protects forms.", loginName: "The name looks like a login. That is a guess.", prefix: "Set with extra protection.", none: "We do not know what it does. Unknown is not the same as dangerous." }
   }
 };

@@ -57,3 +57,28 @@ test("same input, same answer", () => {
   const c = ck("z", ".criteo.com", { value: ID }), first = JSON.stringify(E.classify(c, NOW));
   for (let i = 0; i < 1000; i++) assert.equal(JSON.stringify(E.classify(c, NOW)), first);
 });
+test("the big ones' own cookies get a headstone, but stay on ticked sites", () => {
+  for (const [n, d] of [["NID", ".google.com"], ["datr", ".facebook.com"], ["fr", ".facebook.com"]]) {
+    const r = E.classify(ck(n, d), NOW);
+    assert.equal(r.stone, true, n); assert.equal(r.track, false, n);
+    assert.equal(E.plan([ck(n, d)], [d.slice(1)], NOW).stay, 1, n);
+  }
+});
+test("logins the database calls marketing are still logins", () => {
+  for (const [n, d] of [["c_user", ".facebook.com"], ["xs", ".facebook.com"], ["SID", ".google.com"], ["HSID", ".google.com"], ["__Secure-1PSID", ".google.com"], ["__Secure-3PAPISID", ".google.com"]]) {
+    const r = E.classify(ck(n, d), NOW);
+    assert.equal(r.cls, "login", n); assert.equal(r.hint, true, n); assert.ok(!r.stone, n);
+  }
+});
+test("a plain session is not shown as a login", () => {
+  const p = E.plan([ck("PHPSESSID", "a.example"), ck("auth_token", "b.example")], [], NOW);
+  assert.deepEqual(p.groups.map(g => [g.site, g.login]), [["b.example", true], ["a.example", false]]);
+});
+test("a site's own cookie gets no named stone, that would tell where you were", () => {
+  const [n, d] = ["_octo", ".github.com"], r = E.classify(ck(n, d), NOW);
+  assert.equal(r.why[0], "db"); assert.ok(!r.stone);
+});
+test("the database needs the right domain for short names", () => {
+  assert.equal(E.classify(ck("fr", "france.example"), NOW).cls, "unknown");
+  assert.equal(E.classify(ck("NID", "notgoogle.com"), NOW).cls, "unknown");
+});
