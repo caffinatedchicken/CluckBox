@@ -2,7 +2,7 @@
 
 ## 2026-12-21 – prototype P0 (0.0.1-p0)
 
-**First results from real Windows: nothing got through.** On Windows Server 2025, not yet on Windows 11.
+**First results from real Windows: nothing got through.** On Windows Server 2025, and on Windows 11 inside Windows Sandbox.
 
 | | |
 |---|---|
@@ -20,7 +20,9 @@
 | **Self-test** (deliberately open box) | the same, Sandboxie Classic 5.74.2 | OK: the open holes were reported as FAIL |
 | **Real test**, 3 runs in a row | the same | **28 PASS, 0 FAIL, 0 NOT TESTED** each time → VERIFIED for that machine and those settings |
 | Control run | Windows 11 (10.0.26100.10251) in Windows Sandbox, administrator, 2026-12-22, by the owner | 24 of 28 actions work outside a box. The other four: short names are off on that drive, DNS not requested, two need a box |
-| **Sandboxie on Windows 11** | – | **not run** |
+| **Self-test** | the same Windows 11 sandbox, Sandboxie Classic 5.74.2 | OK: the open holes were reported as FAIL |
+| **Real test**, 3 runs in a row | the same | **27 PASS, 0 FAIL, 1 NOT TESTED** each time (short file names are off on that drive) → INCOMPLETE |
+| Windows 11 on a real PC or a full VM | – | **not run** |
 | VPN, ESET, normal user | – | **not run** |
 
 Source: GitHub Actions run 50916004422 (commit 5c48e65); the evidence files are attached there. The run before it (50915129738) gave 27 PASS and 1 NOT TESTED: that account had no autostart key in its registry. The test now creates the key and removes it again.
@@ -37,6 +39,8 @@ These results are for that machine and those settings. P0 does not cover COM, WM
 
 Windows Sandbox refused to start the unsigned programs ("blocked by your organization's Device Guard policy"). They ran after `VerifiedAndReputablePolicyState` was set to 0 and the policy refreshed **inside the sandbox**, which points to Smart App Control. Users with Smart App Control on will meet the same wall: **releases must be signed before others can use them.**
 
+Sandboxie Classic, driver included, installs and runs inside Windows Sandbox. That makes it a quick, throw-away test environment. Sandboxie shows `SBIE2205 … schtasks.exe` during the test: that is the blocked way out through Task Scheduler, not a fault.
+
 ### Assumptions, checked
 
 - Closing `\RPC Control\DNSResolver` stops name lookups through Windows: **yes, here**.
@@ -46,7 +50,7 @@ Windows Sandbox refused to start the unsigned programs ("blocked by your organiz
 
 ### Next
 
-1. The self-test and real test with Sandboxie on Windows 11, in a VM.
+1. ~~The self-test and real test with Sandboxie on Windows 11~~: done on 2026-12-22, in Windows Sandbox. The owner's screenshots are the source; the evidence files stay in that sandbox and disappear with it.
 2. As a normal user, and with a VPN.
 3. Then P0b (browser measurement) or P1.
 

@@ -2,7 +2,7 @@
 
 *Part of the BAWK Collective.* Run Windows programs in a controlled box, and browse without being remembered. Free and open source (GPLv3), no telemetry, no accounts, no subscriptions, no cloud, no root certificates.
 
-**Status: prototype P0.** It *tests* whether a box holds; it does not protect anything yet. First results on Windows Server are in, Windows 11 is still missing: see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+**Status: prototype P0.** It *tests* whether a box holds; it does not protect anything yet. First results on Windows Server 2025 and Windows 11 are in: see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 > CLUCKBOX controls what applications can touch.
 > [CLUCKIFY](https://github.com/caffinatedchicken/Cluckify) controls where applications can connect.
