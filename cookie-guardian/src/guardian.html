@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cookie Guardian</title>
+<link rel="stylesheet" href="guardian.css">
+</head>
+<body>
+<header>
+  <img src="icon.svg" alt="" width="36" height="36">
+  <div><h1>Cookie Guardian</h1><p id="count"></p></div>
+</header>
+<label id="here"><input type="checkbox" id="hereBox"><span id="hereText"></span></label>
+<nav role="tablist">
+  <button role="tab" id="tabNow" aria-controls="now" aria-selected="true"></button>
+  <button role="tab" id="tabGrave" aria-controls="grave" aria-selected="false"></button>
+</nav>
+<main>
+  <section id="now" role="tabpanel" aria-labelledby="tabNow"><div id="hints"></div><div id="list"></div></section>
+  <section id="grave" role="tabpanel" aria-labelledby="tabGrave" hidden></section>
+</main>
+<footer>
+  <p id="message" role="status"></p>
+  <div id="ask" hidden><p id="sure"></p><button id="yes" class="main"></button><button id="no"></button></div>
+  <button id="bury" class="main"></button>
+  <p id="limits"></p>
+</footer>
+<script src="engine.js"></script>
+<script src="text.js"></script>
+<script src="guardian.js"></script>
+</body>
+</html>

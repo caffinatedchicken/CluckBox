@@ -1,5 +1,18 @@
 # Development status
 
+## 2026-12-22 – Cookie Guardian 0.1.0
+
+Firefox extension, independent of the rest. Shows and explains cookies, removes everything except ticked sites when the user presses the button, and has a graveyard.
+
+| Tested | Where | Result |
+|---|---|---|
+| Rules (12 tests) | Node 22 | pass |
+| Whole extension, local test sites, separated third-party cookie | Firefox 162, Linux, automatic | pass |
+| Mozilla's `web-ext lint` | | 0 errors, 1 warning (Android only) |
+| Real websites, containers, Firefox on Windows | – | **not run** |
+
+Not in it yet: blocking while browsing, "keep this login?" when the browser closes, localStorage and other storage. It is not signed, so Firefox only loads it temporarily.
+
 ## 2026-12-21 – prototype P0 (0.0.1-p0)
 
 **First results from real Windows: nothing got through.** On Windows Server 2025, and on Windows 11 inside Windows Sandbox.

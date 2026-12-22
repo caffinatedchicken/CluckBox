@@ -1,0 +1,167 @@
+"use strict";
+// The rules of Cookie Guardian. No browser calls in this file, so every rule
+// can be tested without a browser. Same input, same answer.
+//
+// Cookie values are looked at in memory for one thing only (does it look
+// like an ID?). They are never returned, stored, logged or sent anywhere.
+const Engine = (() => {
+  // Well-known cookies. "track" = removed even on sites the user keeps.
+  // Facts collected by hand from the vendors' public descriptions.
+  const KNOWN = [
+    [/^_ga(_[A-Z0-9]+)?$/, "analytics", "Google Analytics", true],
+    [/^_gid$/, "analytics", "Google Analytics", true],
+    [/^_gat(_.+)?$/, "analytics", "Google Analytics", true],
+    [/^__utm[abcvz]$/, "analytics", "Google Analytics", true],
+    [/^_gcl_(au|aw|dc|gb)$/, "advertising", "Google Ads", true],
+    [/^__gads$|^__gpi$/, "advertising", "Google Ads", true],
+    [/^_fb[pc]$/, "advertising", "Meta (Facebook)", true],
+    [/^_uet[sv]id$/, "advertising", "Microsoft Ads", true],
+    [/^_clck$|^_clsk$/, "analytics", "Microsoft Clarity", true],
+    [/^_ttp$/, "advertising", "TikTok", true],
+    [/^_pin_unauth$/, "advertising", "Pinterest", true],
+    [/^_scid(_r)?$/, "advertising", "Snapchat", true],
+    [/^_hj(Session|SessionUser|id|FirstSeen).*/, "analytics", "Hotjar", true],
+    [/^ajs_anonymous_id$/, "analytics", "Segment", true],
+    [/^amplitude_id.*|^AMP_[0-9a-f]{6,}$/, "analytics", "Amplitude", true],
+    [/^mp_[0-9a-f]{32}_mixpanel$/, "analytics", "Mixpanel", true],
+    [/^_pk_(id|ses)\..+/, "analytics", "Matomo", true],
+    [/^__hstc$|^hubspotutk$/, "analytics", "HubSpot", true],
+    [/^cto_bundle$/, "advertising", "Criteo", true],
+    [/^__cf_bm$|^cf_clearance$/, "security", "Cloudflare", false],
+    [/^OptanonConsent$|^OptanonAlertBoxClosed$/, "preference", "OneTrust", false],
+    [/^CookieConsent$/, "preference", "Cookiebot", false],
+    [/^euconsent-v2$/, "preference", "IAB", false]
+  ];
+
+  // Domains whose business is ads or tracking.
+  const TRACKERS = [
+    "doubleclick.net", "googleadservices.com", "adnxs.com", "criteo.com", "criteo.net",
+    "rubiconproject.com", "pubmatic.com", "openx.net", "casalemedia.com", "taboola.com",
+    "outbrain.com", "scorecardresearch.com", "quantserve.com", "demdex.net", "adsrvr.org",
+    "bidswitch.net", "smartadserver.com", "adform.net", "mathtag.com", "rlcdn.com",
+    "bluekai.com", "crwdcntrl.net", "agkn.com", "tapad.com", "id5-sync.com", "hotjar.com",
+    "clarity.ms", "moatads.com", "3lift.com", "sharethrough.com"
+  ];
+
+  const LOGIN = /(^|[-_.])(sess(ion)?(id)?|sid|auth|login|logged_?in|user_?session|remember(_?me)?|account|jwt|sso|phpsessid|jsessionid|connect\.sid)([-_.]|$)|^(phpsessid|jsessionid|asp\.net_sessionid|sessionid|__secure-.*sid.*|sidcc)$/i;
+  const SECURITY = /csrf|xsrf|__requestverificationtoken/i;
+  // Keeping the left site logged in usually needs the right one too.
+  const NEEDS = {
+    "youtube.com": "google.com", "gmail.com": "google.com", "instagram.com": "facebook.com",
+    "messenger.com": "facebook.com", "outlook.com": "live.com", "office.com": "live.com"
+  };
+  const MONTH = 30.44 * 86400;
+
+  const bare = d => String(d || "").replace(/^\./, "").toLowerCase();
+  const site = host => bare(host).replace(/^www\./, "");
+  const under = (d, s) => d === s || d.endsWith("." + s);
+
+  // A cookie belongs to a kept site if either name contains the other. A
+  // cookie set for a parent domain is really sent to the kept site, and
+  // browsers refuse cookies for whole suffixes such as ".co.uk".
+  const belongs = (domain, kept) => {
+    const d = site(domain), k = site(kept);
+    return under(d, k) || (under(k, d) && d.includes("."));
+  };
+
+  const topSite = c => {
+    const t = c.partitionKey && c.partitionKey.topLevelSite;
+    if (t) { try { return site(new URL(t).hostname); } catch { return ""; } }
+    return c.firstPartyDomain ? site(c.firstPartyDomain) : "";
+  };
+
+  const looksLikeId = v => {
+    if (typeof v !== "string" || v.length < 16 || v.length > 512) return false;
+    const run = (v.match(/[A-Za-z0-9_-]{16,}/) || [""])[0];
+    return /\d/.test(run) && /[A-Za-z]/.test(run) && new Set(run).size >= 9;
+  };
+
+  // classify → { cls, confidence, owner, track, why: [codes] }
+  function classify(c, now) {
+    const d = site(c.domain);
+    const known = KNOWN.find(k => k[0].test(c.name));
+    if (known) return { cls: known[1], confidence: "high", owner: known[2], track: known[3], why: ["known"] };
+
+    const top = topSite(c);
+    const third = !!top && !belongs(d, top);
+    const tracker = TRACKERS.find(t => under(d, t));
+    const long = !c.session && c.expirationDate && c.expirationDate - now > 13 * MONTH;
+    const id = looksLikeId(c.value);
+
+    // Security guard: never call these tracking because of signals alone.
+    if (!tracker) {
+      if (SECURITY.test(c.name)) return { cls: "security", confidence: "low", owner: "", track: false, why: ["csrf"] };
+      if (LOGIN.test(c.name)) return { cls: "login", confidence: "low", owner: "", track: false, why: ["loginName"] };
+      if (/^__(Host|Secure)-/.test(c.name)) return { cls: "security", confidence: "low", owner: "", track: false, why: ["prefix"] };
+    }
+    const why = [];
+    if (tracker) why.push("trackerDomain");
+    if (third) why.push("thirdParty");
+    if (long) why.push("long");
+    if (id && (third || tracker)) why.push("id"); // random-looking alone means nothing
+    if (tracker) return { cls: "tracking", confidence: why.length > 1 ? "medium" : "low", owner: tracker, track: true, why };
+    if (third && long && id) return { cls: "suspicious", confidence: "low", owner: "", track: false, why };
+    return { cls: "unknown", confidence: "none", owner: "", track: false, why };
+  }
+
+  // keptBy → the kept site this cookie belongs to, or "".
+  function keptBy(c, kept) {
+    const top = topSite(c);
+    for (const k of kept) {
+      if (belongs(c.domain, k)) return k;
+      if (top && belongs(top, k)) return k; // e.g. a payment window inside a kept site
+    }
+    return "";
+  }
+
+  // plan sorts every cookie into groups by site and decides stay or go.
+  function plan(cookies, kept, now) {
+    const groups = new Map();
+    let stay = 0, go = 0, trackers = 0;
+    for (const c of cookies) {
+      const info = classify(c, now);
+      const k = keptBy(c, kept);
+      const remove = !k || info.track;
+      const name = k || topSite(c) || site(c.domain);
+      let g = groups.get(name);
+      if (!g) groups.set(name, g = { site: name, kept: !!k, stay: 0, go: 0, login: false, trackers: 0, items: [] });
+      g.items.push({ cookie: c, info, remove });
+      if (remove) { g.go++; go++; } else { g.stay++; stay++; }
+      if (info.track) { g.trackers++; trackers++; }
+      if (info.cls === "login") g.login = true;
+    }
+    const list = [...groups.values()].sort((a, b) =>
+      b.kept - a.kept || b.login - a.login || b.items.length - a.items.length || a.site.localeCompare(b.site));
+    return { groups: list, stay, go, trackers };
+  }
+
+  const missing = kept => kept.filter(k => NEEDS[k] && !kept.some(x => belongs(NEEDS[k], x)))
+    .map(k => ({ site: k, needs: NEEDS[k] }));
+
+  // lifeLeft → [number, unit] or null for a session cookie.
+  function lifeLeft(c, now) {
+    if (c.session || !c.expirationDate) return null;
+    const s = Math.max(0, c.expirationDate - now);
+    if (s >= 360 * 86400) return [Math.round(s / (365.25 * 86400)), "year"];
+    if (s >= 45 * 86400) return [Math.round(s / MONTH), "month"];
+    if (s >= 86400) return [Math.round(s / 86400), "day"];
+    if (s >= 3600) return [Math.round(s / 3600), "hour"];
+    return [Math.max(1, Math.round(s / 60)), "minute"];
+  }
+
+  // key identifies a cookie without its value.
+  const key = c => JSON.stringify([c.storeId, c.domain, c.path, c.name, c.firstPartyDomain || "",
+    (c.partitionKey && c.partitionKey.topLevelSite) || ""]);
+
+  // removal arguments for cookies.remove()
+  function removal(c) {
+    const h = bare(c.domain);
+    const r = { url: (c.secure ? "https://" : "http://") + (h.includes(":") && !h.startsWith("[") ? `[${h}]` : h) + c.path,
+      name: c.name, storeId: c.storeId, firstPartyDomain: c.firstPartyDomain || "" };
+    if (c.partitionKey) r.partitionKey = c.partitionKey;
+    return r;
+  }
+
+  return { classify, plan, keptBy, belongs, site, topSite, missing, lifeLeft, key, removal, looksLikeId };
+})();
+if (typeof module !== "undefined") module.exports = Engine;

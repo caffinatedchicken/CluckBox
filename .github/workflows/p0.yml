@@ -33,6 +33,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: cluckbox-p0-windows-x64, path: dist/ }
 
+  cookie-guardian:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test cookie-guardian/test/*.test.js
+      - name: In a real Firefox, against local test sites
+        run: |
+          npm install --no-save --prefix /tmp/e2e selenium-webdriver@4
+          NODE_PATH=/tmp/e2e/node_modules FIREFOX=$(which firefox) GECKODRIVER=$(which geckodriver) node cookie-guardian/test/firefox.e2e.js
+
   windows:
     needs: linux
     runs-on: windows-latest
