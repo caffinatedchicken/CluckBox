@@ -44,6 +44,10 @@ const Engine = (() => {
     "clarity.ms", "moatads.com", "3lift.com", "sharethrough.com"
   ];
 
+  // Where statistics scripts call home. Only used by the no box.
+  const PHONES = ["google-analytics.com", "analytics.google.com", "mixpanel.com", "amplitude.com", "braze.com", "braze.eu",
+    "segment.io", "segment.com", "fullstory.com", "mouseflow.com", "chartbeat.net", "bat.bing.com"];
+
   const LOGIN = /(^|[-_.])(sess(ion)?(id)?|sid|auth|login|logged_?in|user_?session|remember(_?me)?|account|jwt|sso|phpsessid|jsessionid|connect\.sid)([-_.]|$)|^(phpsessid|jsessionid|asp\.net_sessionid|sessionid|__secure-.*sid.*|sidcc)$/i;
   // Logins at Google and Facebook. The database calls these marketing.
   const ACCOUNT = /^(c_user|m_user|xs|SID|HSID|SSID|APISID|SAPISID|SIDCC|OSID|LSID|COMPASS|LOGIN_INFO|__Secure-(OSID|\dP(SID|APISID|SIDCC|SIDTS)))$/;
@@ -164,6 +168,25 @@ const Engine = (() => {
     return { groups: list, stay, go, trackers };
   }
 
+  const hostOf = u => { try { return new URL(u).hostname; } catch { return ""; } };
+
+  // phone → true if this is a known tracker called from another site.
+  function phone(url, top) {
+    const h = site(hostOf(url)), t = site(hostOf(top));
+    return !!h && !(t && belongs(h, t)) && [...TRACKERS, ...PHONES].some(x => under(h, x));
+  }
+
+  // pocket → what may be left of a Cookie header. The site in the address bar
+  // decides: no tick, nothing. With a tick, everything but known trackers.
+  function pocket(header, url, top, kept) {
+    const h = site(hostOf(url)), t = site(hostOf(top));
+    if (!h || !t || !kept.some(k => belongs(t, k))) return "";
+    return header.split(/;\s*/).filter(p => {
+      const i = p.indexOf("=");
+      return !classify({ name: i < 0 ? "" : p.slice(0, i), value: p.slice(i + 1), domain: h, session: true }, 0).track;
+    }).join("; ");
+  }
+
   const missing = kept => kept.filter(k => NEEDS[k] && !kept.some(x => belongs(NEEDS[k], x)))
     .map(k => ({ site: k, needs: NEEDS[k] }));
 
@@ -191,6 +214,6 @@ const Engine = (() => {
     return r;
   }
 
-  return { classify, plan, keptBy, belongs, site, topSite, missing, lifeLeft, key, removal, looksLikeId, lookUp, label };
+  return { classify, plan, keptBy, belongs, site, topSite, missing, lifeLeft, key, removal, looksLikeId, lookUp, label, phone, pocket };
 })();
 if (typeof module !== "undefined") module.exports = Engine;

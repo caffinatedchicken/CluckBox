@@ -79,6 +79,20 @@ const server = http.createServer((q, r) => {
     const err = await d.executeAsyncScript("const f=arguments[0];fetch('http://code.test/phone-home').then(()=>f('OUT'),e=>f('blocked'))");
     assert.equal(err, "blocked"); assert.ok(!asked.some(a => a.host === "code.test")); ok("the extension itself cannot phone home");
 
+    // The no box.
+    await visit(); asked.length = 0; await visit();
+    assert.match(asked.find(a => a.host === "shop.test").cookie, /cart=3/); ok("no box off: the shop gets its cookies as usual");
+    await guardian(); await d.findElement(By.id("doorBox")).click(); await d.sleep(500); await pic("7-nejboks");
+    asked.length = 0; await visit(); await visit();
+    const said = h => asked.filter(a => a.host === h).map(a => a.cookie).join("|");
+    assert.match(said("shop.test"), /^\|+$/); ok("no box on: the shop gets nothing back, twice");
+    assert.ok(!asked.some(a => a.host === "ad.criteo.com")); ok("no box on: the tracker is never called");
+    assert.match(said("code.test"), /user_session/); assert.ok(!/_ga/.test(said("code.test"))); ok("no box on: the ticked site gets its login, not the tracker");
+    await guardian(); assert.match(await names(), /cart/); assert.match(await text("doorText"), /nej [1-9]\d* gange, klippet 2 opkald/); ok("cookies came in, none came out: " + await text("doorText")); await pic("8-talt");
+    assert.ok(!(await stored()).includes("shop.test")); ok("still nothing stored about visited sites");
+    await d.findElement(By.id("doorBox")).click(); await d.sleep(400); asked.length = 0; await d.get("http://shop.test/");
+    assert.match(asked.find(a => a.host === "shop.test").cookie, /cart=3/); ok("off again: back to normal");
+
     // The real toolbar window, with a website open.
     await d.get("http://code.test/"); await d.setContext("chrome");
     const popup = await d.executeAsyncScript(`const done=arguments[0];(async()=>{

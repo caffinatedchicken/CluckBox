@@ -1,4 +1,4 @@
-# Cookie Guardian 0.1.2
+# Cookie Guardian 0.2.0
 
 A Firefox extension that forgets everything except the sites you tick. Works on its own: no CLUCKBOX, CLUCKIFY or Sandboxie needed.
 
@@ -7,6 +7,18 @@ A Firefox extension that forgets everything except the sites you tick. Works on 
 - Known trackers are removed on ticked sites too
 - Afterwards it counts what is really gone
 - **Graveyard:** a headstone for every known tracker, and one shared grave for the unknown
+- **No box** (off until you turn it on): cookies may come in, but are not sent back
+
+## The no box
+
+| | Site without a tick | Ticked site |
+|---|---|---|
+| Cookies sent back | none | all but known trackers |
+| Calls to known trackers from the page | stopped | stopped |
+
+It is strict on purpose: harmless cookies are held back too, so logins, baskets and "are you human?" checks fail on sites without a tick. Tick the site and reload.
+
+It empties the `Cookie` header. A script on the page can still read the cookies that are open to scripts and send them another way, unless the call goes to a known tracker. IP address and fingerprint are not hidden.
 
 ## Try it
 
@@ -25,7 +37,7 @@ It disappears, with your ticks, when Firefox closes, because it is not signed ye
 ## Limits
 
 - Cookies only. Other storage (localStorage, IndexedDB, cache) is untouched.
-- It cleans up; it does not stop trackers while you browse. Use uBlock Origin or similar for that. A removed cookie may already have been used.
+- The no box knows about 40 tracker domains. An ad blocker such as uBlock Origin or AdGuard knows far more, so keep it. With the no box off, a removed cookie may already have been used.
 - "Maybe login" is a guess from the name (and whether the value is just "no"). Only your tick decides.
 - Names come from a short list of our own and the [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database) (Apache-2.0). The database only recognises; it never decides what goes on a ticked site. Unknown means unknown, not safe.
 - Private windows are not touched.

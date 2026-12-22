@@ -71,6 +71,18 @@ async function draw() {
   return p;
 }
 
+async function drawDoor() {
+  const { door = false } = await browser.storage.local.get("door");
+  const { noes = 0, cuts = 0 } = await browser.runtime.sendMessage("count") || {};
+  $("doorBox").checked = door === true;
+  $("doorText").textContent = door ? say(T.doorOn, { n: noes, c: cuts }) : T.doorOff;
+}
+async function setDoor(x) {
+  await browser.storage.local.set({ door: x });
+  await drawDoor();
+  $("message").textContent = x ? T.doorHint : "";
+}
+
 async function setKept(s, on) {
   s = Engine.site(s);
   kept = kept.filter(k => k !== s && !(!on && Engine.belongs(s, k)));
@@ -157,8 +169,10 @@ guard(async () => {
   $("no").onclick = () => asking(false);
   $("yes").onclick = () => { asking(false); $("bury").disabled = true; guard(bury); };
   $("hereBox").onchange = () => guard(() => setKept(here, $("hereBox").checked));
+  $("doorName").textContent = T.door; $("doorBox").onchange = () => guard(() => setDoor($("doorBox").checked));
   ({ kept = [] } = await browser.storage.local.get("kept"));
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   try { const u = new URL(tab.url); if (/^https?:$/.test(u.protocol)) here = Engine.site(u.hostname); } catch { /* no website */ }
   await draw();
+  await drawDoor();
 });

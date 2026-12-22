@@ -96,3 +96,17 @@ test("logged_in=no is not a login hint", () => {
   assert.ok(!E.classify(ck("logged_in", ".github.com", { value: "no" }), NOW).hint);
   assert.ok(E.classify(ck("logged_in", ".github.com", { value: "yes" }), NOW).hint);
 });
+test("no box: no tick, empty pockets; tick, all but trackers", () => {
+  const p = (h, u, t, k) => E.pocket(h, u, t, k), c = "user_session=a=b; _ga=1; theme=dark";
+  assert.equal(p(c, "https://shop.example/", "https://shop.example/", []), "");
+  assert.equal(p(c, "https://www.shop.example/x", "https://shop.example/", ["shop.example"]), "user_session=a=b; theme=dark");
+  assert.equal(p("c_user=1", "https://facebook.com/like", "https://news.example/", ["facebook.com"]), "", "a ticked site is not recognised from inside another");
+  assert.equal(p("a=1", "https://evilshop.example/", "https://evilshop.example/", ["shop.example"]), "");
+  assert.equal(p("a=1", "nonsense", "", ["shop.example"]), "");
+});
+test("no box: the phone line is cut from other sites only", () => {
+  assert.ok(E.phone("https://api-eu.mixpanel.com/track", "https://shop.example/"));
+  assert.ok(!E.phone("https://mixpanel.com/app.js", "https://mixpanel.com/"));
+  assert.ok(!E.phone("https://notmixpanel.com/", "https://shop.example/"));
+  assert.ok(!E.phone("https://cdn.example/a.js", "https://shop.example/"));
+});

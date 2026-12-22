@@ -1,17 +1,42 @@
 {
   "manifest_version": 2,
   "name": "Cookie Guardian (BAWK)",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Shows and explains cookies. Forgets everything except the sites you tick. Part of the BAWK Collective.",
   "browser_specific_settings": {
     "gecko": {
       "id": "cookie-guardian@bawk.invalid",
       "strict_min_version": "140.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
-  "permissions": ["cookies", "storage", "activeTab", "<all_urls>"],
+  "permissions": [
+    "cookies",
+    "storage",
+    "webRequest",
+    "webRequestBlocking",
+    "activeTab",
+    "<all_urls>"
+  ],
   "content_security_policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'",
-  "icons": { "48": "icon.svg", "96": "icon.svg" },
-  "browser_action": { "default_popup": "guardian.html", "default_icon": "icon.svg", "default_title": "Cookie Guardian" }
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "browser_action": {
+    "default_popup": "guardian.html",
+    "default_icon": "icon.svg",
+    "default_title": "Cookie Guardian"
+  },
+  "background": {
+    "scripts": [
+      "known.js",
+      "engine.js",
+      "door.js"
+    ]
+  }
 }
