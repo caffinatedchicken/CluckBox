@@ -21,3 +21,9 @@ This needs no Sandboxie. All steps, including the real test with Sandboxie: `P0_
 SHA-256 of the zip: `de60ed6f06d24f14353c07521a3fc96f1e30397b5bf9fceffad97270c8296ce9`
 
 Built from commit 07343ca on `p0-prototype`.
+
+## Cookie Guardian 0.1.0 (Firefox)
+
+`Cookie-Guardian-0.1.0.zip` – do not unpack; how to try it: [README](https://github.com/caffinatedchicken/CluckBox/tree/cookie-guardian/cookie-guardian)
+
+SHA-256: `f4f56a8ea6f0b9df6d97381a08e8cbdd6f4c11df27c96cc8a5a503d7385f06fd`
