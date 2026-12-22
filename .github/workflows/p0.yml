@@ -1,0 +1,99 @@
+name: p0
+
+# Two kinds of evidence, never mixed up:
+#  - "windows": our own code and the control run on real Windows. Runs on
+#    every pull request. Says nothing about isolation.
+#  - "sandboxie": the real test, in GitHub's throw-away virtual machine.
+#    Only on request, because it installs Sandboxie's kernel driver: by hand,
+#    or with "[test-sandboxie]" in the commit message on a p0-* branch.
+on:
+  pull_request:
+  push:
+    branches: ["p0-*"]
+  workflow_dispatch:
+    inputs:
+      sandboxie:
+        description: "Install Sandboxie in the throw-away VM and run the real test"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24", cache: false }
+      - run: go test -race -count=1 ./...
+      - run: GOOS=windows go vet ./cmd/... ./internal/...
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: cluckbox-p0-windows-x64, path: dist/ }
+
+  windows:
+    needs: linux
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24", cache: false }
+      - uses: actions/download-artifact@v4
+        with: { name: cluckbox-p0-windows-x64, path: dist }
+      - name: Tests with a stand-in engine
+        shell: pwsh
+        run: |
+          $env:CLUCKPROBE = "$PWD\dist\cluckprobe.exe"
+          go test -count=1 -v ./...
+          exit $LASTEXITCODE
+      - name: Control run on real Windows
+        shell: pwsh
+        run: |
+          dist\cluckbox.exe status
+          dist\cluckbox.exe verify --control-only --yes --out evidence
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: evidence-control, path: evidence/ }
+
+  sandboxie:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.sandboxie) ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[test-sandboxie]'))
+    needs: linux
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      # Official release file. The hash was taken from the download on
+      # 2026-12-21; the signature is checked as well.
+      SBIE_URL: https://github.com/sandboxie-plus/Sandboxie/releases/download/v1.19.2/Sandboxie-Classic-x64-v5.74.2.exe
+      SBIE_SHA256: f05c18c0a56ee874c29c302c4b0c3a4d5dadd618b3e8535e6c704864ea53f735
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: cluckbox-p0-windows-x64, path: dist }
+      - name: Install Sandboxie Classic
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:SBIE_URL -OutFile sbie.exe
+          if ((Get-FileHash sbie.exe -Algorithm SHA256).Hash -ne $env:SBIE_SHA256) { throw "hash does not match" }
+          $sig = Get-AuthenticodeSignature sbie.exe
+          $sig | Format-List Status, SignerCertificate
+          if ($sig.Status -ne 'Valid') { throw "signature is not valid" }
+          $p = Start-Process .\sbie.exe -ArgumentList '/lang=1033 /install /S' -PassThru
+          if (-not $p.WaitForExit(300000)) { throw "installer did not finish" }
+          Get-Service SbieSvc; sc.exe query SbieDrv
+      - name: Status
+        shell: pwsh
+        run: dist\cluckbox.exe status
+      - name: Self-test (an open box must be reported as failed)
+        shell: pwsh
+        run: dist\cluckbox.exe verify --self-test --yes --out evidence
+      - name: Verify, three times
+        if: always()
+        shell: pwsh
+        run: dist\cluckbox.exe verify --enable-wfp --repeat 3 --dns-name example.com --yes --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: evidence-sandboxie, path: evidence/ }
