@@ -100,7 +100,7 @@ async function bury() {
 async function digGraves(dead) {
   let { graves = [], total = 0, unknown = 0 } = await browser.storage.local.get(["graves", "total", "unknown"]);
   for (const { cookie: c, info } of dead) {
-    if (!info.stone) { unknown++; continue; }
+    if (!info.stone) { if (info.cls === "unknown" || info.cls === "suspicious") unknown++; continue; }
     const name = (info.label || "–").slice(0, 40), life = Engine.lifeLeft(c, now());
     let g = graves.find(x => x.name === name && x.owner === info.owner);
     if (!g) graves.push(g = { name, owner: info.owner, n: 0, life });
@@ -114,7 +114,7 @@ async function drawGraves() {
   const { graves = [], total = 0, unknown = 0 } = await browser.storage.local.get(["graves", "total", "unknown"]);
   const out = [];
   if (total) out.push(el("p", "", say(T.total, { n: total })));
-  if (!graves.length && !unknown) out.push(el("p", "muted", T.graveEmpty));
+  if (!total) out.push(el("p", "muted", T.graveEmpty));
   else {
     const yard = el("div", "yard");
     for (const g of graves) {
@@ -130,7 +130,8 @@ async function drawGraves() {
       s.append(el("b", "", T.unknownStone), el("div", "", say(T.unknownN, { n: unknown })));
       yard.append(s);
     }
-    out.push(yard, el("p", "muted", T.graveIntro));
+    const rest = total - unknown - graves.reduce((n, g) => n + g.n, 0);
+    out.push(yard, ...(rest > 0 ? [el("p", "muted", say(T.rest, { n: rest }))] : []), el("p", "muted", T.graveIntro));
   }
   if (total) {
     const b = el("button", "", T.clear); b.id = "clear";

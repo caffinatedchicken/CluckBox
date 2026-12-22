@@ -6,11 +6,12 @@ Firefox extension, independent of the rest. Shows and explains cookies, removes 
 
 | Tested | Where | Result |
 |---|---|---|
-| Rules (18 tests) | Node 22 | pass |
+| Rules (20 tests) | Node 22 | pass |
 | Whole extension, local test sites, separated third-party cookie | Firefox 162, Linux, automatic | pass |
 | Mozilla's `web-ext lint` | | 0 errors, 1 warning (Android only) |
 | 0.1.0 by the owner: Firefox in Windows Sandbox, real websites | Windows 11 | 52 cookies seen, 51 removed, 0 left. **No headstones:** the list of trackers was too short |
 | 0.1.1 by the owner, same place | Windows 11 | 47 seen, 47 removed, headstones for Braze, Amplitude, Mixpanel and more. **Found:** full cookie names held customer numbers that can identify the site. Fixed in 0.1.2 |
+| 0.1.1 again, everyday sites (GitHub, Google, IMDb, Apple, Sony, Deezer) | Windows 11 | 97 buried in total, all gone; 86 had no headstone of their own. **Found:** Cloudflare's security cookies got tracker headstones, GitHub said "login?" to a visitor, and logins were counted as unknown. Fixed on the branch, not released |
 | 0.1.2 on real websites, containers | – | **not run** |
 
 0.1.1 recognises names from the Open Cookie Database, counts the rest as unknown, and no longer calls a plain session "login?".

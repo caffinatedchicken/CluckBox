@@ -106,7 +106,7 @@ const Engine = (() => {
   function classify(c, now) {
     const d = site(c.domain);
     const known = KNOWN.find(k => k[0].test(c.name));
-    if (known) return { cls: known[1], confidence: "high", owner: known[2], track: known[3], why: ["known"], stone: true, label: label(c.name) };
+    if (known) return { cls: known[1], confidence: "high", owner: known[2], track: known[3], why: ["known"], stone: known[1] === "analytics" || known[1] === "advertising", label: label(c.name) };
 
     const top = topSite(c);
     const third = !!top && !belongs(d, top);
@@ -117,7 +117,7 @@ const Engine = (() => {
     // Security guard: never call these tracking because of signals alone.
     if (!tracker) {
       if (SECURITY.test(c.name)) return { cls: "security", confidence: "low", owner: "", track: false, why: ["csrf"] };
-      if (ACCOUNT.test(c.name) || LOGIN.test(c.name)) return { cls: "login", confidence: "low", owner: "", track: false, why: ["loginName"], hint: ACCOUNT.test(c.name) || HINT.test(c.name) };
+      if (ACCOUNT.test(c.name) || LOGIN.test(c.name)) return { cls: "login", confidence: "low", owner: "", track: false, why: ["loginName"], hint: ACCOUNT.test(c.name) || (HINT.test(c.name) && !/^(no|false|0)?$/i.test(c.value || "")) };
       if (/^__(Host|Secure)-/.test(c.name)) return { cls: "security", confidence: "low", owner: "", track: false, why: ["prefix"] };
     }
     const why = [];

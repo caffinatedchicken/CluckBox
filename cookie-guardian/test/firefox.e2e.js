@@ -66,7 +66,7 @@ const server = http.createServer((q, r) => {
 
     await d.findElement(By.id("tabGrave")).click(); await d.sleep(300); await pic("5-kirkegaard");
     assert.equal((await d.findElements(By.css(".stone"))).length, 4); ok("three headstones and the unknown cookie");
-    assert.match(await d.findElement(By.css(".unknown")).getText(), /\b3\b/); ok("the other three are counted, not named");
+    assert.match(await d.findElement(By.css(".unknown")).getText(), /\b2\b/); ok("two unknown, the login is not one of them");
     const s = await stored();
     assert.ok(!s.includes(SECRET) && !s.includes("SITE12345") && !s.includes("shop.test") && !s.includes("PHPSESSID")); ok("nothing stored about values or visited sites: " + s);
 

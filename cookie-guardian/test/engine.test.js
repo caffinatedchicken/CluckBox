@@ -89,3 +89,10 @@ test("the headstone never carries a site's customer number", () => {
     assert.equal(r.stone, true, n); assert.match(r.label, want, n); assert.doesNotMatch(r.label, /\d{4}|4bf3/);
   }
 });
+test("security and consent cookies are not trackers and get no headstone", () => {
+  for (const n of ["__cf_bm", "cf_clearance", "OptanonConsent"]) assert.ok(!E.classify(ck(n, "a.example"), NOW).stone, n);
+});
+test("logged_in=no is not a login hint", () => {
+  assert.ok(!E.classify(ck("logged_in", ".github.com", { value: "no" }), NOW).hint);
+  assert.ok(E.classify(ck("logged_in", ".github.com", { value: "yes" }), NOW).hint);
+});
