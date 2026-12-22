@@ -6,6 +6,8 @@ Why a VM: Sandboxie installs a kernel driver, and a system-wide service that any
 
 The programs are not signed yet, so Windows may warn. Compare with `SHA256SUMS` first: `certutil -hashfile cluckbox.exe SHA256`
 
+If Windows says "blocked by your organization's Device Guard policy", Smart App Control is probably on. Do **not** turn it off on your everyday PC for this test; use a VM.
+
 ## Step 1: without Sandboxie (about 10 seconds)
 
 ```

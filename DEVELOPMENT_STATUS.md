@@ -19,7 +19,9 @@
 | Control run | Windows Server 2025 (10.0.26100.34034), administrator | every action tried works outside a box |
 | **Self-test** (deliberately open box) | the same, Sandboxie Classic 5.74.2 | OK: the open holes were reported as FAIL |
 | **Real test**, 3 runs in a row | the same | **28 PASS, 0 FAIL, 0 NOT TESTED** each time → VERIFIED for that machine and those settings |
-| Windows 11, VPN, ESET, normal user | – | **not run** |
+| Control run | Windows 11 (10.0.26100.10251) in Windows Sandbox, administrator, 2026-12-22, by the owner | 24 of 28 actions work outside a box. The other four: short names are off on that drive, DNS not requested, two need a box |
+| **Sandboxie on Windows 11** | – | **not run** |
+| VPN, ESET, normal user | – | **not run** |
 
 Source: GitHub Actions run 50916004422 (commit 5c48e65); the evidence files are attached there. The run before it (50915129738) gave 27 PASS and 1 NOT TESTED: that account had no autostart key in its registry. The test now creates the key and removes it again.
 
@@ -31,6 +33,10 @@ These results are for that machine and those settings. P0 does not cover COM, WM
 - Clean-up trusted `schtasks`' exit code. It now also looks for the task's name.
 - Evidence files could contain the user name and the PC's address through Windows' error messages. Now replaced.
 
+### Learned on Windows 11
+
+Windows Sandbox refused to start the unsigned programs ("blocked by your organization's Device Guard policy"). They ran after `VerifiedAndReputablePolicyState` was set to 0 and the policy refreshed **inside the sandbox**, which points to Smart App Control. Users with Smart App Control on will meet the same wall: **releases must be signed before others can use them.**
+
 ### Assumptions, checked
 
 - Closing `\RPC Control\DNSResolver` stops name lookups through Windows: **yes, here**.
@@ -40,7 +46,7 @@ These results are for that machine and those settings. P0 does not cover COM, WM
 
 ### Next
 
-1. The same test on the owner's Windows 11 Pro, in a VM first.
+1. The self-test and real test with Sandboxie on Windows 11, in a VM.
 2. As a normal user, and with a VPN.
 3. Then P0b (browser measurement) or P1.
 
