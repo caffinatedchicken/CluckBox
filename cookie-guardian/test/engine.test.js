@@ -82,3 +82,10 @@ test("the database needs the right domain for short names", () => {
   assert.equal(E.classify(ck("fr", "france.example"), NOW).cls, "unknown");
   assert.equal(E.classify(ck("NID", "notgoogle.com"), NOW).cls, "unknown");
 });
+test("the headstone never carries a site's customer number", () => {
+  for (const [n, want] of [["ab.storage.deviceId.4bf3e35a-5be4-4354-8aaa-000000000000", /^ab\.storage\.deviceId/], ["AMP_0269e3a80a", /^AMP_…$/],
+    ["mp_d7e83c929082d17b884d6c71de740244_mixpanel", /^mp_…$/], ["_ga_AB12CD34", /^_ga_…$/], ["_gat_UA-1234567-1", /^_gat_…$/], ["_pk_id.7.1fff", /^_pk_id\.…$/], ["_hjSessionUser_1234567", /^_hjSessionUser_…$/], ["_ga", /^_ga$/], ["_fbp", /^_fbp$/]]) {
+    const r = E.classify(ck(n, "shop.example"), NOW);
+    assert.equal(r.stone, true, n); assert.match(r.label, want, n); assert.doesNotMatch(r.label, /\d{4}|4bf3/);
+  }
+});

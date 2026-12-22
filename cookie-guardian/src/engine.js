@@ -83,6 +83,16 @@ const Engine = (() => {
     return /\d/.test(run) && /[A-Za-z]/.test(run) && new Set(run).size >= 9;
   };
 
+  // label is the name without the part that differs from site to site. That
+  // part is often the site's customer number at the tracker, so it would tell
+  // where the cookie came from.
+  const LABELS = ["_ga_", "_gat_", "_hjSessionUser_", "_hjSession_", "_hjid_", "_hjFirstSeen", "AMP_", "amplitude_id", "mp_", "_pk_id.", "_pk_ses."];
+  function label(name, prefix) {
+    const p = LABELS.find(x => name.startsWith(x) && name.length > x.length) || prefix;
+    if (p) return p + "…";
+    return /\d{5}|[0-9a-f]{8}/i.test(name) ? "" : name;
+  }
+
   // lookUp finds a cookie in the Open Cookie Database.
   function lookUp(name, d) {
     const hits = DB.filter(x => (x[4] ? name.startsWith(x[0]) : name === x[0]) && (!x[1] || under(d, x[1])));
@@ -96,7 +106,7 @@ const Engine = (() => {
   function classify(c, now) {
     const d = site(c.domain);
     const known = KNOWN.find(k => k[0].test(c.name));
-    if (known) return { cls: known[1], confidence: "high", owner: known[2], track: known[3], why: ["known"], stone: true };
+    if (known) return { cls: known[1], confidence: "high", owner: known[2], track: known[3], why: ["known"], stone: true, label: label(c.name) };
 
     const top = topSite(c);
     const third = !!top && !belongs(d, top);
@@ -113,7 +123,7 @@ const Engine = (() => {
     const why = [];
     const db = !tracker && lookUp(c.name, d);
     if (db) return { cls: db[3] === "A" ? "analytics" : "advertising", confidence: "medium", owner: db[2], track: false,
-      why: ["db"], stone: !db[1] || third || EVERYWHERE.test(db[2]) };
+      why: ["db"], stone: !db[1] || third || EVERYWHERE.test(db[2]), label: label(c.name, db[4] ? db[0] : "") };
     if (tracker) why.push("trackerDomain");
     if (third) why.push("thirdParty");
     if (long) why.push("long");
@@ -181,6 +191,6 @@ const Engine = (() => {
     return r;
   }
 
-  return { classify, plan, keptBy, belongs, site, topSite, missing, lifeLeft, key, removal, looksLikeId, lookUp };
+  return { classify, plan, keptBy, belongs, site, topSite, missing, lifeLeft, key, removal, looksLikeId, lookUp, label };
 })();
 if (typeof module !== "undefined") module.exports = Engine;

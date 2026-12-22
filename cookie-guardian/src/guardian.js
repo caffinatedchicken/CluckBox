@@ -101,7 +101,7 @@ async function digGraves(dead) {
   let { graves = [], total = 0, unknown = 0 } = await browser.storage.local.get(["graves", "total", "unknown"]);
   for (const { cookie: c, info } of dead) {
     if (!info.stone) { unknown++; continue; }
-    const name = info.why[0] === "known" || info.why[0] === "db" ? c.name.slice(0, 40) : "–", life = Engine.lifeLeft(c, now());
+    const name = (info.label || "–").slice(0, 40), life = Engine.lifeLeft(c, now());
     let g = graves.find(x => x.name === name && x.owner === info.owner);
     if (!g) graves.push(g = { name, owner: info.owner, n: 0, life });
     g.n++; g.life = life;

@@ -1,4 +1,4 @@
-# Cookie Guardian 0.1.1
+# Cookie Guardian 0.1.2
 
 A Firefox extension that forgets everything except the sites you tick. Works on its own: no CLUCKBOX, CLUCKIFY or Sandboxie needed.
 
@@ -20,7 +20,7 @@ It disappears, with your ticks, when Firefox closes, because it is not signed ye
 
 - The extension's own rules forbid all network access (`connect-src 'none'`), and it has no server to talk to.
 - Cookie values are looked at in memory for one question (does this look like an ID?) and never stored.
-- Stored on your PC: the ticked sites, a total, and the graveyard (name and owner of known trackers, a number for the rest, **not** which site they came from). A site's own cookie is only counted, because its name could tell where you were. Google, Facebook and Microsoft are the exception.
+- Stored on your PC: the ticked sites, a total, and the graveyard (name and owner of known trackers, a number for the rest, **not** which site they came from; customer numbers inside a cookie name are cut off). A site's own cookie is only counted, because its name could tell where you were. Google, Facebook and Microsoft are the exception.
 
 ## Limits
 

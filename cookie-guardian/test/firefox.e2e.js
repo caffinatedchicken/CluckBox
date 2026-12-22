@@ -10,7 +10,7 @@ const SRC = path.join(__dirname, "../src"), PICS = process.argv[2];
 const YEARS = "; Max-Age=34000000", SECRET = "PLANTEDsecret0123456789abcdef";
 
 const pages = {
-  "code.test": ["user_session=" + SECRET + YEARS + "; HttpOnly", "theme=dark" + YEARS, "_ga=GA1.1.123.456" + YEARS],
+  "code.test": ["user_session=" + SECRET + YEARS + "; HttpOnly", "theme=dark" + YEARS, "_ga_SITE12345=GA1.1.123.456" + YEARS],
   "shop.test": ["PHPSESSID=" + SECRET, "_fbp=fb.1.2.3" + YEARS, "cart=3" + YEARS, "<b>x</b>=1" + YEARS],
   "sub.code.test": ["lang=da; Domain=code.test" + YEARS],
   "ad.criteo.com": ["uid=" + SECRET + YEARS]
@@ -68,7 +68,7 @@ const server = http.createServer((q, r) => {
     assert.equal((await d.findElements(By.css(".stone"))).length, 4); ok("three headstones and the unknown cookie");
     assert.match(await d.findElement(By.css(".unknown")).getText(), /\b3\b/); ok("the other three are counted, not named");
     const s = await stored();
-    assert.ok(!s.includes(SECRET) && !s.includes("shop.test") && !s.includes("PHPSESSID")); ok("nothing stored about values or visited sites: " + s);
+    assert.ok(!s.includes(SECRET) && !s.includes("SITE12345") && !s.includes("shop.test") && !s.includes("PHPSESSID")); ok("nothing stored about values or visited sites: " + s);
 
     asked.length = 0; await d.get("http://code.test/");
     assert.match(asked.find(a => a.host === "code.test").cookie, /user_session/); ok("still logged in on the ticked site");
