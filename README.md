@@ -40,6 +40,7 @@ CLUCKBOX does not reinvent the sandbox. It is meant to become an isolation and p
 | [CLUCKIFY_INTEGRATION.md](CLUCKIFY_INTEGRATION.md) | Boxes on a CLUCKIFY port |
 | [PRIVACY_ENGINE.md](PRIVACY_ENGINE.md) | Cookie Guardian and Supercookie Guardian |
 | [TESTING.md](TESTING.md) | Tests and acceptance criteria |
+| [cookie-guardian/](cookie-guardian/) | **Cookie Guardian 0.1** for Firefox: works on its own |
 | [docs/P0_TEST.md](docs/P0_TEST.md) | **Try the prototype**, step by step |
 | [docs/BROWSER_SANDBOX.md](docs/BROWSER_SANDBOX.md) | What a box does to a browser's own protection |
 | [docs/ENDPOINT_IDENTITY.md](docs/ENDPOINT_IDENTITY.md) | Is it really CLUCKIFY on that port? |
