@@ -1,4 +1,4 @@
-# Cookie Guardian 0.3.0
+# Cookie Guardian 0.4.0
 
 A Firefox extension that forgets everything except the sites you tick. Works on its own: no CLUCKBOX, CLUCKIFY or Sandboxie needed.
 
@@ -9,6 +9,19 @@ A Firefox extension that forgets everything except the sites you tick. Works on 
 - Afterwards it counts which cookies are really gone
 - **Graveyard:** a headstone for every known tracker, and one shared grave for the unknown
 - **No box** (off until you turn it on): cookies may come in, but are not sent back
+- **CluckingPrints:** shows what makes your browser stand out, and helps you look like everyone else
+
+## CluckingPrints
+
+Websites can recognise a browser without cookies, by its window, screen, fonts and settings. This tab shows some of what the open website can read, and marks what is unlike an untouched Firefox on an ordinary PC.
+
+- **Put on normal clothes** really makes the window an ordinary size, and back again. Nothing is faked.
+- **The recipe** is two lines for `about:config`. They make Firefox give the window size when a page asks for the screen, and should hide extra fonts. Language and time zone are left alone. Add-ons cannot set these, so you do it yourself.
+- **Compare** with a fresh Firefox: open a website in a sandbox, copy the print there and paste it here. Every difference can give you away.
+
+"Stands out" is a rule of thumb, **not** measured on real people. IP address, drawing (canvas) and much else is not shown. A screen exactly as big as the window can itself show that something is hidden. You get harder to pick out, not invisible.
+
+The print is read once, when you open the tab, from the open website. It is never stored or sent.
 
 ## The no box
 
@@ -46,4 +59,6 @@ It disappears, with your ticks, when Firefox closes, because it is not signed ye
 
 ## Test
 
-`node --test test/*.test.js`, and `test/firefox.e2e.js` for a real Firefox (see the top of the file).
+`node --test test/*.test.js`, and `test/firefox.e2e.js` and `test/prints.e2e.js` for a real Firefox (see the top of the files).
+
+CluckingPrints was tested in Firefox 162 on Linux with a pretend 3440 × 1440 screen: measuring, resizing and the screen part of the recipe. **Not yet tested:** Windows, scaled screens and whether the recipe hides fonts.

@@ -52,3 +52,30 @@ browser.runtime.onMessage.addListener(m => {
   if (m === "seen") return Promise.resolve([...seen.values()]);
   if (m === "emptied") { seen.clear(); return Promise.resolve(); }
 });
+
+// CluckingPrints: really makes the window an ordinary size, and back again.
+// The old size is kept in memory only.
+const before = new Map();
+async function resize(size) {
+  const w = await browser.windows.getLastFocused({ windowTypes: ["normal"] });
+  if (size === "back") {
+    const o = before.get(w.id); if (!o) return false;
+    before.delete(w.id);
+    if (o.state !== "normal") await browser.windows.update(w.id, { state: o.state });
+    else await browser.windows.update(w.id, { left: o.left, top: o.top, width: o.width, height: o.height });
+    return true;
+  }
+  const want = Object.hasOwn(Prints.SIZES, size) && Prints.SIZES[size]; if (!want) return false;
+  if (!before.has(w.id)) before.set(w.id, { state: w.state, left: w.left, top: w.top, width: w.width, height: w.height });
+  if (w.state !== "normal") { await browser.windows.update(w.id, { state: "normal" }); await new Promise(r => setTimeout(r, 300)); }
+  // The page should get the ordinary width, so add borders and any sidebar.
+  const now = await browser.windows.get(w.id), [tab] = await browser.tabs.query({ active: true, windowId: w.id });
+  const extra = Math.min(Math.max(now.width - ((tab && tab.width) || now.width), 0), 500);
+  await browser.windows.update(w.id, { width: want[0] + extra, height: want[1] });
+  return true;
+}
+browser.windows.onRemoved.addListener(id => before.delete(id));
+browser.runtime.onMessage.addListener(m => {
+  if (m === "resized") return browser.windows.getLastFocused({ windowTypes: ["normal"] }).then(w => before.has(w.id));
+  if (m && typeof m === "object" && typeof m.size === "string") return resize(m.size);
+});

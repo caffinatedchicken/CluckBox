@@ -172,17 +172,19 @@ async function drawGraves() {
 }
 
 function show(tab) {
-  for (const [t, s] of [["tabNow", "now"], ["tabGrave", "grave"]]) { $(t).setAttribute("aria-selected", t === tab); $(s).hidden = t !== tab; }
+  for (const [t, s] of [["tabNow", "now"], ["tabGrave", "grave"], ["tabPrints", "prints"]]) { $(t).setAttribute("aria-selected", t === tab); $(s).hidden = t !== tab; }
+  document.body.classList.toggle("onPrints", tab === "tabPrints");
   if (tab === "tabGrave") guard(drawGraves);
+  if (tab === "tabPrints") { asking(false); $("message").textContent = ""; guard(drawPrints); }
 }
 const asking = on => { $("ask").hidden = !on; $("bury").hidden = on; if (on) $("yes").focus(); };
 async function guard(f) { try { await f(); } catch (e) { $("message").textContent = say(T.error, { e: e.message }); } }
 
 guard(async () => {
   document.documentElement.lang = LANG;
-  $("tabNow").textContent = T.tabNow; $("tabGrave").textContent = T.tabGrave;
+  $("tabNow").textContent = T.tabNow; $("tabGrave").textContent = T.tabGrave; $("tabPrints").textContent = "CluckingPrints";
   $("sure").textContent = T.sure; $("yes").textContent = T.yes; $("no").textContent = T.no; $("limits").textContent = T.limits;
-  $("tabNow").onclick = () => show("tabNow"); $("tabGrave").onclick = () => show("tabGrave");
+  $("tabNow").onclick = () => show("tabNow"); $("tabGrave").onclick = () => show("tabGrave"); $("tabPrints").onclick = () => show("tabPrints");
   $("bury").onclick = () => { $("message").textContent = ""; asking(true); };
   $("no").onclick = () => asking(false);
   $("yes").onclick = () => { asking(false); $("bury").disabled = true; guard(bury); };

@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Cookie Guardian (BAWK)",
-  "version": "0.3.0",
-  "description": "Shows and explains cookies. Forgets everything except the sites you tick. Part of the BAWK Collective.",
+  "version": "0.4.0",
+  "description": "Shows and explains cookies. Forgets everything except the sites you tick. Shows what makes your browser stand out. Part of the BAWK Collective.",
   "browser_specific_settings": {
     "gecko": {
       "id": "cookie-guardian@bawk.invalid",
@@ -37,6 +37,7 @@
     "scripts": [
       "known.js",
       "engine.js",
+      "prints.js",
       "door.js"
     ]
   }

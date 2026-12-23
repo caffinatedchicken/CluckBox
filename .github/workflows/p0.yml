@@ -42,6 +42,7 @@ jobs:
         run: |
           npm install --no-save --prefix /tmp/e2e selenium-webdriver@4
           NODE_PATH=/tmp/e2e/node_modules FIREFOX=$(which firefox) GECKODRIVER=$(which geckodriver) node cookie-guardian/test/firefox.e2e.js
+          NODE_PATH=/tmp/e2e/node_modules FIREFOX=$(which firefox) GECKODRIVER=$(which geckodriver) node cookie-guardian/test/prints.e2e.js
 
   windows:
     needs: linux

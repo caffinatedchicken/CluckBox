@@ -15,10 +15,12 @@
 <nav role="tablist">
   <button role="tab" id="tabNow" aria-controls="now" aria-selected="true"></button>
   <button role="tab" id="tabGrave" aria-controls="grave" aria-selected="false"></button>
+  <button role="tab" id="tabPrints" aria-controls="prints" aria-selected="false"></button>
 </nav>
 <main>
   <section id="now" role="tabpanel" aria-labelledby="tabNow"><div id="hints"></div><div id="list"></div></section>
   <section id="grave" role="tabpanel" aria-labelledby="tabGrave" hidden></section>
+  <section id="prints" role="tabpanel" aria-labelledby="tabPrints" hidden></section>
 </main>
 <footer>
   <p id="message" role="status"></p>
@@ -29,6 +31,8 @@
 <script src="known.js"></script>
 <script src="engine.js"></script>
 <script src="text.js"></script>
+<script src="prints.js"></script>
+<script src="prints-ui.js"></script>
 <script src="guardian.js"></script>
 </body>
 </html>
