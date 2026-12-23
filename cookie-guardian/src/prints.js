@@ -11,7 +11,7 @@ const Prints = (() => {
     "Fira Code", "Fira Sans", "JetBrains Mono", "Hack", "Inconsolata", "Ubuntu", "Noto Sans", "DejaVu Sans", "Liberation Sans", "Linux Libertine G", "Gentium Basic", "Helvetica Neue", "Futura", "Avenir", "Proxima Nova", "Gotham",
     "Myriad Pro", "Minion Pro", "Adobe Garamond Pro", "Trajan Pro", "Bebas Neue", "Comic Neue", "OpenDyslexic", "Atkinson Hyperlegible", "Meslo LG M", "Segoe Print Bold"];
   const KEYS = ["window", "screen", "zoom", "langs", "tz", "fonts", "signals", "touch", "cores", "gpu"];
-  const BORROWED = new Set(["screen", "cores", "gpu", "touch"]); // a sandbox or virtual PC has its own
+  const BORROWED = new Set(["screen", "tz", "cores", "gpu", "touch"]); // a sandbox or virtual PC has its own
 
   const num = (x, max = 100000) => (Number.isFinite(x) && x >= 0 && x <= max ? Math.round(x * 100) / 100 : 0);
   const str = x => (typeof x === "string" ? x.slice(0, 200) : "");
@@ -38,10 +38,13 @@ const Prints = (() => {
     screen: p => (hidden(p) ? "hidden" : SCREENS.has(`${p.sw}x${p.sh}`) ? "" : "rare"),
     zoom: p => (Math.abs(p.zoom - 1) > 0.01 ? "zoomed" : ""),
     langs: p => (p.langs.some(l => base(l) !== "en" && base(l) !== base(p.langs[0])) ? "extra" : ""),
-    tz: p => (/^(UTC|Etc\/|Atlantic\/Reykjavik)/.test(p.tz) && p.langs[0] && !/^(is|en)/i.test(p.langs[0]) ? "utc" : ""),
+    tz: p => (/^(UTC|Etc\/|Atlantic\/Reykjavik)/.test(p.tz) && p.langs[0] && !/^(is|en)/i.test(p.langs[0]) ? "utc" : p.tz && base(p.langs[0] || "") === "da" && !DANISH.test(p.tz) ? "abroad" : ""),
     fonts: p => (p.fonts.length ? "extra" : ""),
     signals: p => (p.gpc || p.dnt ? "sent" : "")
   };
+  // Windows shares one time zone between Copenhagen, Paris and others, and Firefox
+  // picks the city from the country Windows is set to.
+  const DANISH = /^(Europe\/Copenhagen|Atlantic\/Faroe|America\/(Nuuk|Godthab|Danmarkshavn|Scoresbysund|Thule))$/;
   // ok, odd, or info (shown, not judged)
   function assess(raw) {
     const p = tidy(raw);

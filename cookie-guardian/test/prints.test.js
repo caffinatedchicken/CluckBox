@@ -11,7 +11,7 @@ test("a hidden screen is fine, a wide window still is not", () => {
 });
 test("each stripe", () => {
   assert.equal(odd({ zoom: 1.1, vw: 1745, vh: 864 }), "zoom"); assert.equal(odd({ langs: ["da", "en", "pl"] }), "langs");
-  assert.equal(odd({ langs: ["da-DK", "da", "en"] }), ""); assert.equal(odd({ tz: "UTC" }), "tz"); assert.equal(odd({ fonts: ["Hack"] }), "fonts"); assert.equal(odd({ gpc: true }), "signals");
+  assert.equal(odd({ langs: ["da-DK", "da", "en"] }), ""); assert.equal(odd({ tz: "UTC" }), "tz"); assert.equal(odd({ tz: "Europe/Paris" }), "tz"); assert.equal(odd({ tz: "Atlantic/Faroe" }), ""); assert.equal(odd({ tz: "Europe/Paris", langs: ["fr", "en"] }), ""); assert.equal(odd({ tz: "Europe/Paris", langs: [] }), ""); assert.equal(odd({ fonts: ["Hack"] }), "fonts"); assert.equal(odd({ gpc: true }), "signals");
 });
 test("a print survives the trip, and rubbish does not", () => {
   assert.deepEqual(P.compare(misc, P.unpack(P.pack(misc))), []);

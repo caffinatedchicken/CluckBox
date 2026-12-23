@@ -3,6 +3,7 @@
 // text; nothing is ever inserted as HTML.
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const many = (key, n) => say(T[n === 1 ? key + "1" : key], { n });
 const now = () => Date.now() / 1000;
 const MAX_STONES = 60;
 let kept = [], here = "", open = new Set();
@@ -76,13 +77,13 @@ async function emptyDrawers(cookies) {
 async function draw() {
   const p = Engine.plan(await allCookies(), kept, now());
   const full = (await drawers()).length > 0;
-  $("count").textContent = say(T.count, { n: p.stay + p.go });
+  $("count").textContent = many("count", p.stay + p.go);
   $("here").className = here ? "" : "off";
   $("hereBox").checked = !!here && kept.some(k => Engine.belongs(here, k));
   $("hereText").textContent = here ? say(T.thisSite, { s: here }) : T.thisSiteOff;
   $("list").replaceChildren(...(p.groups.length ? p.groups.map(drawSite) : [el("p", "muted", T.empty)]));
   $("hints").replaceChildren(...Engine.missing(kept).map(m => el("p", "note", say(T.needs, { a: m.site, b: m.needs }))));
-  $("bury").textContent = p.go ? say(T.bury, { n: p.go }) : full ? T.buryDrawers : T.nothing;
+  $("bury").textContent = p.go ? many("bury", p.go) : full ? T.buryDrawers : T.nothing;
   $("bury").disabled = !p.go && !full;
   return p;
 }
@@ -117,7 +118,7 @@ async function bury() {
   const left = new Set((await allCookies()).map(Engine.key));
   const dead = gone.filter(i => !left.has(Engine.key(i.cookie)));
   await digGraves(dead);
-  const msg = [say(T.done, { n: dead.length })];
+  const msg = [many("done", dead.length)];
   if (dead.length < gone.length) msg.push(say(T.left, { n: gone.length - dead.length }), T.back);
   if (asked) msg.push(T.drawers);
   $("message").textContent = msg.join(" ");
@@ -143,7 +144,7 @@ async function digGraves(dead) {
 async function drawGraves() {
   const { graves = [], total = 0, unknown = 0 } = await browser.storage.local.get(["graves", "total", "unknown"]);
   const out = [];
-  if (total) out.push(el("p", "", say(T.total, { n: total })));
+  if (total) out.push(el("p", "", many("total", total)));
   if (!total) out.push(el("p", "muted", T.graveEmpty));
   else {
     const yard = el("div", "yard");

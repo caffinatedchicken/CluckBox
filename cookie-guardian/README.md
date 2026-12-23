@@ -1,4 +1,4 @@
-# Cookie Guardian 0.4.0
+# Cookie Guardian 0.4.1
 
 A Firefox extension that forgets everything except the sites you tick. Works on its own: no CLUCKBOX, CLUCKIFY or Sandboxie needed.
 
@@ -61,4 +61,4 @@ It disappears, with your ticks, when Firefox closes, because it is not signed ye
 
 `node --test test/*.test.js`, and `test/firefox.e2e.js` and `test/prints.e2e.js` for a real Firefox (see the top of the files).
 
-CluckingPrints was tested in Firefox 162 on Linux with a pretend 3440 × 1440 screen: measuring, resizing and the screen part of the recipe. **Not yet tested:** Windows, scaled screens and whether the recipe hides fonts.
+CluckingPrints was tested in Firefox 162 on Linux with a pretend 3440 × 1440 screen: measuring, resizing and the screen part of the recipe. The owner has seen measuring, resizing and the screen part of the recipe work on Windows 11, in Windows Sandbox. **Not yet tested:** an ordinary (not sandboxed) Windows and whether the recipe hides fonts.

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Cookie Guardian (BAWK)",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Shows and explains cookies. Forgets everything except the sites you tick. Shows what makes your browser stand out. Part of the BAWK Collective.",
   "browser_specific_settings": {
     "gecko": {

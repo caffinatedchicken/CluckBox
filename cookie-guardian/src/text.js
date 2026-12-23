@@ -2,7 +2,7 @@
 // Danish and English. {x} is replaced by a value.
 const TEXT = {
   da: {
-    count: "{n} cookies i browseren", thisSite: "Husk {s}", thisSiteOff: "Åbn en hjemmeside for at kunne huske den her.",
+    count: "{n} cookies i browseren", count1: "1 cookie i browseren", bury1: "Begrav 1 cookie", done1: "1 cookie fjernet. Smell. Bad.", total1: "1 cookie begravet i alt", thisSite: "Husk {s}", thisSiteOff: "Åbn en hjemmeside for at kunne huske den her.",
     tabNow: "Nu", tabGrave: "Kirkegård", stays: "bliver", goes: "ryger ud", empty: "Ingen cookies. Her er helt stille.",
     bury: "Begrav {n} cookies", nothing: "Intet at begrave", sure: "Er du sikker? Du bliver logget ud alle steder uden flueben, og det, siderne selv har gemt (kladder, indstillinger), ryger også.", yes: "Ja, begrav dem", no: "Fortryd",
     done: "{n} cookies fjernet. Smell. Bad.", left: "{n} ville ikke fjernes, eller kom igen med det samme.", back: "Åbne sider kan lave nye med det samme. Luk fanerne først, hvis der skal være helt tomt.",
@@ -17,11 +17,11 @@ const TEXT = {
     p: { window: "Vindue", screen: "Skærm", zoom: "Zoom på siden", langs: "Sprog", tz: "Tidszone", fonts: "Ekstra skrifttyper", signals: "Privatlivssignaler", touch: "Fingre på skærmen", cores: "Processorkerner", gpu: "Grafikkort" },
     pState: { ok: "Almindelig", odd: "Skiller sig ud", info: "Kun til info" },
     pWhy: { window: { wide: "Meget bredt vindue. Vælg en størrelse ovenfor." }, screen: { rare: "Ikke en af de almindelige størrelser. Opskriften nedenfor får Firefox til at skjule den.", hidden: "Skjult: siden får vinduets størrelse i stedet." },
-      zoom: { zoomed: "Ctrl+0 sætter den tilbage." }, langs: { extra: "Flere sprog end dit eget og engelsk. Kan ændres i Firefox' indstillinger." }, tz: { utc: "Tiden passer ikke til dit sprog. Det kan afsløre, at noget er skjult." },
+      zoom: { zoomed: "Ctrl+0 sætter den tilbage." }, langs: { extra: "Flere sprog end dit eget og engelsk. Kan ændres i Firefox' indstillinger." }, tz: { utc: "Tiden passer ikke til dit sprog. Det kan afsløre, at noget er skjult.", abroad: "Dansk sprog, men uret bor et andet sted. Er du i Danmark, så sæt landet til Danmark i Windows under Tid og sprog → Sprog og område, og genstart Firefox." },
       fonts: { extra: "Kommer fra programmer og ikke fra Windows. Opskriften nedenfor bør skjule dem for hjemmesider. Listen her viser, hvad der er installeret, også bagefter." }, signals: { sent: "De færreste sender det. Men det er et nej til sporing, så det kan være prisen værd." } },
     pRecipe: "Opskrift til about:config", pRecipeHint: "Addons må ikke ændre dette, så det skal du gøre selv. Skriv about:config i adressefeltet. Den første er en sand/falsk, den anden en streng.", pRecipeCost: "Kan få enkelte sider til at se anderledes ud. Fortryd ved at nulstille de to linjer samme sted.",
     pCompare: "Sammenlign med en frisk Firefox", pCompareHint: "Åbn en hjemmeside i en sandkasse, kopiér aftrykket derfra, og indsæt det her. Hver forskel er en stribe, der kan røbe dig. Intet bliver gemt.", pCopy: "Kopiér mit aftryk", pPaste: "Indsæt det andet aftryk her", pBad: "Det ligner ikke et aftryk.",
-    pDiff: "{n} forskelle:", pSame: "Ingen forskelle. Samme striber!", pMine: "Her", pOther: "Den anden", pBorrowed: "En sandkasse har sin egen, så den kan du se bort fra.",
+    pDiff: "{n} forskelle:", pSame: "Ingen forskelle. Samme striber!", pMine: "Her", pOther: "Den anden", pBorrowed: "En sandkasse har sin egen, så forskellen siger ikke nødvendigvis noget om dig.",
     pLimits: "\"Skiller sig ud\" er en tommelfingerregel og ikke målt på rigtige mennesker. Din IP-adresse og meget andet er ikke med.",
     door: "Nej-boks.", doorOff: "Slukket. Cookies sendes som normalt.", doorOn: "Tændt. Sagt nej {n} gange, klippet {c} opkald.", doorHint: "Sider uden flueben får ingen cookies retur. Virker en side ikke, eller vil du logge ind, så sæt flueben ved den og genindlæs.",
     buryDrawers: "Tøm skufferne", drawers: "Firefox er også bedt om at tømme skufferne.",
@@ -33,7 +33,7 @@ const TEXT = {
       csrf: "Navnet ligner en, der beskytter formularer.", loginName: "Navnet ligner et login. Det er et gæt.", prefix: "Sat med ekstra beskyttelse.", none: "Vi ved ikke, hvad den gør. Ukendt er ikke det samme som farlig." }
   },
   en: {
-    count: "{n} cookies in this browser", thisSite: "Remember {s}", thisSiteOff: "Open a website to be able to remember it here.",
+    count: "{n} cookies in this browser", count1: "1 cookie in this browser", bury1: "Bury 1 cookie", done1: "1 cookie removed. Smell. Bad.", total1: "1 cookie buried in total", thisSite: "Remember {s}", thisSiteOff: "Open a website to be able to remember it here.",
     tabNow: "Now", tabGrave: "Graveyard", stays: "stay", goes: "go", empty: "No cookies. All quiet here.",
     bury: "Bury {n} cookies", nothing: "Nothing to bury", sure: "Are you sure? You will be logged out everywhere without a tick, and what the sites stored themselves (drafts, settings) goes too.", yes: "Yes, bury them", no: "Cancel",
     done: "{n} cookies removed. Smell. Bad.", left: "{n} could not be removed, or came straight back.", back: "Open pages can make new ones at once. Close the tabs first if you want it completely empty.",
@@ -48,11 +48,11 @@ const TEXT = {
     p: { window: "Window", screen: "Screen", zoom: "Page zoom", langs: "Languages", tz: "Time zone", fonts: "Extra fonts", signals: "Privacy signals", touch: "Fingers on the screen", cores: "Processor cores", gpu: "Graphics card" },
     pState: { ok: "Ordinary", odd: "Stands out", info: "For information" },
     pWhy: { window: { wide: "A very wide window. Pick a size above." }, screen: { rare: "Not one of the ordinary sizes. The recipe below makes Firefox hide it.", hidden: "Hidden: the page gets the window size instead." },
-      zoom: { zoomed: "Ctrl+0 resets it." }, langs: { extra: "More languages than your own and English. Change them in Firefox settings." }, tz: { utc: "The time does not match your language. That can show that something is hidden." },
+      zoom: { zoomed: "Ctrl+0 resets it." }, langs: { extra: "More languages than your own and English. Change them in Firefox settings." }, tz: { utc: "The time does not match your language. That can show that something is hidden.", abroad: "Danish language, but the clock lives elsewhere. If you are in Denmark, set the country to Denmark in Windows under Time and language → Language and region, and restart Firefox." },
       fonts: { extra: "They come from programs, not from Windows. The recipe below should hide them from websites. This list shows what is installed, also afterwards." }, signals: { sent: "Few people send it. But it is a no to tracking, so it may be worth it." } },
     pRecipe: "Recipe for about:config", pRecipeHint: "Add-ons are not allowed to change this, so you have to. Type about:config in the address bar. The first is a true/false, the second a string.", pRecipeCost: "May make a few sites look different. Undo by resetting the two lines in the same place.",
     pCompare: "Compare with a fresh Firefox", pCompareHint: "Open a website in a sandbox, copy the print from there and paste it here. Every difference is a stripe that can give you away. Nothing is stored.", pCopy: "Copy my print", pPaste: "Paste the other print here", pBad: "That does not look like a print.",
-    pDiff: "{n} differences:", pSame: "No differences. Same stripes!", pMine: "Here", pOther: "The other", pBorrowed: "A sandbox has its own, so you can ignore this one.",
+    pDiff: "{n} differences:", pSame: "No differences. Same stripes!", pMine: "Here", pOther: "The other", pBorrowed: "A sandbox has its own, so this does not have to say anything about you.",
     pLimits: "\"Stands out\" is a rule of thumb, not measured on real people. Your IP address and much else is not included.",
     door: "No box.", doorOff: "Off. Cookies are sent as usual.", doorOn: "On. Said no {n} times, cut {c} calls.", doorHint: "Sites without a tick get no cookies back. If a site breaks, or you want to log in, tick it and reload.",
     buryDrawers: "Empty the drawers", drawers: "Also asked Firefox to empty the drawers.",
